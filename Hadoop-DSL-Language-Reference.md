@@ -20,9 +20,11 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
+| **0.5.15** | **Hadoop Plugin zip extension and Azkaban upload tasks should correctly with `hadoopClosure`. The `nameNode` property on `KafkaPushJob` is not required again. Currently recommended 0.5.x LATEST version.** |
+| 0.5.8 | Support for `hadoopClosure` |
 | 0.5.3	| Support for `definitionSet`. The `nameNode` property on `KafkaPushJob` types is now required. |
 | 0.5.2 | Support for `namespace` |
-| **0.4.7** | **Last stable version before 0.5.x features. This is the currently recommended version.** |
+| **0.4.7** | **Last stable version before 0.5.x features** |
 | 0.4.5	| You can use objects as values with `set <properties, jvmProperties, confProperties>`. They will be converted to strings at build time. Added `usesDisableAuditing` method for the `KafkaPushJob` job type. |
 | 0.4.2	| Ability to clear workflow targets and job dependencies; read-before-write static check is now a warning instead of an error |
 | 0.4.1	| Support for child workflows |
