@@ -3,7 +3,7 @@ This is the **LinkedIn Gradle Plugin for Apache Hadoop** User Guide. For the sak
 
 The Hadoop Plugin will help you more effectively build, test and deploy Hadoop applications. In particular, the Plugin will help you easily work with Hadoop applications like Apache Pig and build workflows for Hadoop workflow schedulers like Azkaban and Apache Oozie.
 
-The Plugin includes the **LinkedIn Gradle DSL for Apache Hadoop** (which we shall refer to as simply the "Hadoop DSL"), a language for specifying jobs and workflows for Hadoop workflow schedulers like Azkaban and Apache Oozie. Go directly to the [Hadoop DSL Language Reference](https://github.com/convexquad/hadoop-plugin/wiki/Hadoop-DSL-Language-Reference).
+The Plugin includes the **LinkedIn Gradle DSL for Apache Hadoop** (which we shall refer to as simply the "Hadoop DSL"), a language for specifying jobs and workflows for Hadoop workflow schedulers like Azkaban and Apache Oozie. Go directly to the [Hadoop DSL Language Reference](./Hadoop-DSL-Language-Reference).
 
 ##### Using the Open-Source Plugin
 
@@ -62,16 +62,16 @@ Some of these tasks will help you run and debug Pig scripts, and some of these t
 
 #### Apache Pig Features
 
-[Apache Pig Features](https://github.com/convexquad/hadoop-plugin/wiki/Apache-Pig-Features)
+[Apache Pig Features](./Apache-Pig-Features)
 
 #### Azkaban Features
 
-[Azkaban Features](https://github.com/convexquad/hadoop-plugin/wiki/Azkaban-Features)
+[Azkaban Features](./Azkaban-Features)
 
 #### Hadoop DSL Features
 
-[Hadoop DSL Features](https://github.com/convexquad/hadoop-plugin/wiki/Hadoop-DSL-Features)
+[Hadoop DSL Features](./Hadoop-DSL-Features)
 
 #### Source Control Management Features
 
-[Source Control Management Features](https://github.com/convexquad/hadoop-plugin/wiki/Source-Control-Management-Features)
+[Source Control Management Features](./Source-Control-Management-Features)
