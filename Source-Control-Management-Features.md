@@ -48,13 +48,65 @@ Applying the Hadoop Plugin will create the `hadoopRuntime` Gradle dependency con
 
 By default, everything in the `hadoopRuntime` configuration will be added to the root directory of the zip, but you can change this by setting the `libPath` property when you configure the Hadoop zip extension.
 
+###### Hadoop Zip Extension `libPath` Method
+When you configure the `hadoopZip` extension, invoking the `libPath` method sets the directory inside the Hadoop zip archives that will contain the contents of the `hadoopRuntime` configuration. By default, this is set to the root directory of the zip.
+
 ###### Hadoop Zip Extension `base` Method
-When you configure the `hadoopZip` extension, you can invoke the `base` method with a `CopySpec`, which causes the `CopySpec` to be added to every zip archive configured in the extension. The idea behind this method is to provide an easy way to specify files that should be added to every zip.
+Invoking the `base` method with a Gradle `CopySpec` causes the `CopySpec` to be added to every zip archive configured in the extension. The idea behind this method is to provide an easy way to specify files that should be added to every zip.
 
 ###### Hadoop Zip Extension `main` Method
-
 Invoking the `main` method results in the creation of a zip whose name is `projectName-projectVersion.zip` with no classifier. The idea behind this method is to provide a way to declare your zip when you only want to produce a single zip artifact.
 
 ###### Hadoop Zip Extension `cluster` Method
-
 Invoking the `cluster` method results in the creation of a zip whose name is `projectName-projectVersion-clusterName.zip` with `clusterName` as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters.
+
+###### Configuring the Hadoop Zip Extension
+Here is an example:
+```
+// In your build.gradle file
+apply plugin: "hadoop"
+ 
+// Declare a hadoopRuntime dependency that will be added to the Hadoop zip archives
+hadoopRuntime "log4j:log4j:1.2.16"
+ 
+// Now configure the Hadoop zip extension
+hadoopZip {
+  // The directory in the zip file in which the contents of the hadoopRuntime configuration will be placed
+  libPath = "lib"
+ 
+  // Invoke the "base" method to specify CopySpecs that should be added to every zip
+  base {
+    from("src/main/pig") {
+      into "src/main/pig"
+    }
+  }
+ 
+  // Invoke the "main" method to generate a zip with no classifier
+  main {
+    // Includes CopySpecs from "base" (if specified)
+    // from ... into ...
+  }
+ 
+  // Invoke the "cluster" method to generate other zip files (with a classifier)
+  cluster("azkabanNertz") {
+    // Includes CopySpecs from "base" (if specified)
+    from("azkaban") {
+      into "."
+    }
+    from("azkaban/nertz") {
+      into "."
+    }
+  }
+ 
+  // You can use cluster more than once to generate several zip files
+  cluster("azkabanWar") {
+    // Includes CopySpecs from "base" (if specified)
+    from("azkaban") {
+      into "."
+    }
+    from("azkaban/war") {
+      into "."
+    }
+  }
+}
+```
