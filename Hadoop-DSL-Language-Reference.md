@@ -393,20 +393,19 @@ hadoop {
 ```
 
 ###### Hadoop Closures
-**(Since version 0.5.8)** Hadoop closures are a feature that makes it easy to re-evaluate Hadoop DSL code against different definition sets. Together with namespaces and definition sets, Hadoop closures are intended to make it possible for you to build Hadoop DSL workflows customized for different Hadoop clusters (although this is not the only use-case).
+**(Since version 0.5.8)** Hadoop closures are a feature that makes it easy to re-evaluate Hadoop DSL code against different definition sets. Together with `namespace` and `definitionSet`, `hadoopClosure` is intended to make it possible for you to build Hadoop DSL workflows customized for different Hadoop clusters (although this is not the only use-case).
 
-The basic idea is that since closures are first-class constructs in Groovy, you can save a reference to a closure and evaluate it as many times as you wish. In general, you would like to evaluate your Hadoop DSL closures for each `definitionSet` that you have defined.
+The basic idea is that since closures are first-class constructs in Groovy, you can save a reference to a closure and evaluate it as many times as you wish. In general, you usually would like to evaluate your `hadoopClosure` blocks for each `definitionSet` that you have defined.
 
-To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate each invocation of the closure within its own `namespace`. You could implement this idea with regular Groovy closures, but Hadoop DSL closures automate some of the steps for you.
+To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate the contents of a `hadoopClosure` within a `namespace`.
 
-To build Hadoop DSL code against your definition sets with Hadoop closures, you will do the following:
+You could implement this idea with regular Groovy closures, but `hadoopClosure` automates some of the steps for you. To use `hadoopClosure`, do the following:
+* Declare your definition sets with `definitionSet`
+* Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
+* Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
+* At the bottom, invoke the `evalHadoopClosures` method to evaluate your Hadoop closures against all the definition sets you declared (or just specific ones)
 
-    Declare your definition sets with `definitionSet`
-    Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
-    Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
-    At the bottom, invoke the `evalHadoopClosures` method to evaluate your closures against all the definition sets you declared (or just specific ones)
-
-When you are making a multi-grid build (with Hadoop DSL customized for each grid) you will especially want to use Hadoop DSL namespaces, as compiled Hadoop DSL code within the namespace is usually written to its own subdirectory. When you build zip artifacts for each grid, this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
+Another reason for using a `namespace` within a `hadoopClosure` is that compiled Hadoop DSL code within the `namespace` is written to its own subdirectory. When you build zip artifacts for each grid (perhaps by configuring the [Hadoop zip extension](./Source-Control-Management-Features#configuring-the-hadoop-zip-extension)), this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
 ```
 // Example of using Hadoop closures for multi-grid builds. First, declare definition sets for each grid.
 definitionSet name: 'nertz', defs: [
