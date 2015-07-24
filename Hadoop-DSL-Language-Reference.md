@@ -20,7 +20,7 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
-| **0.5.15** | **Hadoop Plugin zip extension and Azkaban upload tasks should correctly with `hadoopClosure`. The `nameNode` property on `KafkaPushJob` is not required again. Currently recommended 0.5.x LATEST version.** |
+| **0.5.15** | Hadoop Plugin zip extension and `azkabanUpload` task should correctly with `hadoopClosure`. The `nameNode` property on `KafkaPushJob` is not required again. **Currently recommended 0.5.x version.** |
 | 0.5.8 | Support for `hadoopClosure` |
 | 0.5.3	| Support for `definitionSet`. The `nameNode` property on `KafkaPushJob` types is now required. |
 | 0.5.2 | Support for `namespace` |
