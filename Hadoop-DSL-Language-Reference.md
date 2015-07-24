@@ -943,4 +943,4 @@ hadoop.workflows.add(workflow1)
 ```
 
 #### Hadoop DSL Language Reference FAQ
-[Hadoop DSL Language Reference FAQ](https://github.com/convexquad/hadoop-plugin/wiki/Hadoop-DSL-Language-FAQ)
+[Hadoop DSL Language Reference FAQ](./Hadoop-DSL-Language-FAQ)
