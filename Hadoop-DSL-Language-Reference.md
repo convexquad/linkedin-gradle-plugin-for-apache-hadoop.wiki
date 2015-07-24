@@ -392,6 +392,87 @@ hadoop {
 }
 ```
 
+###### Hadoop Closures
+**(Since version 0.5.8)** Hadoop closures are a feature that makes it easy to re-evaluate Hadoop DSL code against different definition sets. Together with namespaces and definition sets, Hadoop closures are intended to make it possible for you to build Hadoop DSL workflows customized for different Hadoop clusters (although this is not the only use-case).
+
+The basic idea is that since closures are first-class constructs in Groovy, you can save a reference to a closure and evaluate it as many times as you wish. In general, you would like to evaluate your Hadoop DSL closures for each `definitionSet` that you have defined.
+
+To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate each invocation of the closure within its own `namespace`. You could implement this idea with regular Groovy closures, but Hadoop DSL closures automate some of the steps for you.
+
+To build Hadoop DSL code against your definition sets with Hadoop closures, you will do the following:
+
+    Declare your definition sets with `definitionSet`
+    Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
+    Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
+    At the bottom, invoke the `evalHadoopClosures` method to evaluate your closures against all the definition sets you declared (or just specific ones)
+
+When you are making a multi-grid build (with Hadoop DSL customized for each grid) you will especially want to use Hadoop DSL namespaces, as compiled Hadoop DSL code within the namespace is usually written to its own subdirectory. When you build zip artifacts for each grid, this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
+```
+// Example of using Hadoop closures for multi-grid builds. First, declare definition sets for each grid.
+definitionSet name: 'nertz', defs: [
+  var1 : 'val1_nertz',
+  var2 : true
+]
+definitionSet name: 'war', defs: [
+  var1 : 'val1_war',
+  var2 : false
+]
+ 
+// Now declare hadoopClosure blocks for each set of Hadoop DSL code blocks you want re-evaluated per grid.
+// The hadoopClosure block is just like a regular hadoop block except that its evaluation is deferred.
+hadoopClosure closure: {
+  // You should usually encapsulate Hadoop DSL code in a hadoopClosure within
+  // within a namespace so that the fully-qualified element names will be unique.
+  namespace(definitionSetName()) {  // Returns the current definition set name!
+    workflow('workflow1') {
+      pigJob('pigJob1') {
+        uses 'src/main/pig/pigScript.pig'
+      }
+      // Another use case is to customize runtime logic per definition set
+      if (lookupDef('var2')) {
+        noOpJob('noOpJob1') {
+          depends 'pigJob1'
+        }
+        targets 'noOpJob1'
+      }
+      else {
+        targets 'pigJob1'
+      }
+    }
+  }
+}
+ 
+// You can have multiple hadoopClosure blocks.
+hadoopClosure closure: {
+  namespace(definitionSetName()) {
+    workflow('workflow2') {
+      noOpJob('noOpJob1') {
+        set properties: [
+          'foo' : 'bar'
+        ]
+      }
+      targets 'noOpJob1'
+    }
+  }
+}
+ 
+// Then have a regular hadoop block. You can have regular Hadoop DSL code in it like normal, except
+// that it is evaluated immediately (like normal) instead of the deferred evaluation you get with
+// hadoopClosure blocks. You might want to leave some of your code in a regular hadoop block; it's
+// up to you!
+hadoop {
+  buildPath "jobs"
+  cleanPath false
+ 
+  // You can evaluate your Hadoop closures against specified definition sets
+  // evalHadoopClosures 'cluster1'
+  // evalHadoopClosures 'cluster2'
+ 
+  // Or just evaluate them against every definition set you declared
+  evalHadoopClosures
+}
+```
+
 ###### Property Files
 You can easily build property files. Like anything else, you have to add them to a `hadoop` block for them to actually get built.
 ```
