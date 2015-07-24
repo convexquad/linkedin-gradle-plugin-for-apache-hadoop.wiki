@@ -19,7 +19,9 @@ build.dependsOn buildAzkabanFlows
 ```
 
 ###### gradle writeAzkabanPluginJson
-**(Since version 0.5.14 - Contributed by Akshay Rai from the LinkedIn Hadoop Dev India Team)** This task will write a default `.azkabanPlugin.json` file to your project directory. You can then edit this file to be able to use the `azkabanUpload` task. You should add this file to your project's `.gitignore` so that each developer on your team can have their own copy. This file has the following format:
+**(Since version 0.5.14 - Contributed by Akshay Rai from the LinkedIn Hadoop Dev India Team)** This task will write a default `.azkabanPlugin.json` file to your project directory.
+
+You can then edit this file to be able to use the `azkabanUpload` task. You should add this file to your project's `.gitignore` so that each developer on your team can have their own copy. This file has the following format:
 ```
 {
     "azkabanUrl": "https://eat1-nertzaz01.grid.linkedin.com:8443/",
