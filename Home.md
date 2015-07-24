@@ -1,1 +1,1 @@
-Get started with the **LinkedIn Gradle Plugin for Apache Hadoop** [User Guide](https://github.com/convexquad/hadoop-plugin/wiki/User-Guide)!
+Get started with the **LinkedIn Gradle Plugin for Apache Hadoop** [User Guide](./User-Guide)!
