@@ -37,7 +37,7 @@ Edit this file and add entries to the "sourceExclude" entry in this JSON file. T
 
 If you wish to disable the sources zip altogether, you can disable the ScmPlugin, although this is highly discouraged.
 
-##### Configuring Hadoop Zip Archives
+##### Configuring Hadoop Zip Archives with the Hadoop Zip Extension
 **(Since version 0.5.14 - Contributed by Anant Nag from the LinkedIn Hadoop Dev India Team)** Typically in a Hadoop project you want to build zip archives as your main project artifacts and upload them to Azkaban or Oozie.
 
 Using the Hadoop Plugin, you can declaratively specify what zips to generate in your `build.gradle` file by configuring the Hadoop zip extension. Usually, you just want to declare a single zip file, but sometimes you might want to declare zip files for different Hadoop clusters and customize what files go into each zip.
