@@ -41,15 +41,20 @@ If you wish to disable the sources zip altogether, you can disable the ScmPlugin
 **(Since version 0.5.14 - Contributed by Anant Nag from the LinkedIn Hadoop Dev India Team)** Typically in a Hadoop project you want to build zip archives as your main project artifacts and upload them to Azkaban or Oozie.
 
 Using the Hadoop Plugin, you can declaratively specify what zips to generate in your `build.gradle` file by configuring the Hadoop zip extension. Usually, you just want to declare a single zip file, but sometimes you might want to declare zip files for different Hadoop clusters and customize what files go into each zip.
-hadoopRuntime Gradle Configuration
 
-Applying the Hadoop Plugin will create the `hadoopRuntime` Gradle dependency configuration. If your project also applies the Java plugin, the hadoopRuntime configuration will automatically extend the runtime configuration and contain the project jar. By default, everything in the hadoopRuntime configuration will be added to the root directory of the zip, but you can change this by setting the libPath property when you configure the extension.
-Hadoop Zip Extension base Method
+###### hadoopRuntime Gradle Configuration
 
-When you configure the hadoopZip extension, you can invoke the base method with a CopySpec. CopySpecs added with base will be added to every zip file. Invoking this method by itself does not actually result in a zip artifact. The idea behind this method is to provide an easy way to specify files that should be added to every zip. Using this method is optional.
-Hadoop Zip Extension main Method
+Applying the Hadoop Plugin will create the `hadoopRuntime` Gradle dependency configuration. If your project also applies the `java` plugin, the `hadoopRuntime` configuration will automatically extend the `runtime` configuration and the `jar` task.
 
-Invoking the main method results in the creation of a zip whose name is projectName-projectVersion.zip with no classifier. The idea behind this method is to provide a way to declare your zip when you only want to produce a single zip artifact. Using this method is optional.
-Hadoop Zip Extension cluster Method
+By default, everything in the `hadoopRuntime` configuration will be added to the root directory of the zip, but you can change this by setting the `libPath` property when you configure the Hadoop zip extension.
 
-Invoking the cluster method results in the creation of a zip whose name is projectName-projectVersion-clusterName.zip with clusterName as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters. Using this method is optional.
+###### Hadoop Zip Extension `base` Method
+When you configure the `hadoopZip` extension, you can invoke the `base` method with a `CopySpec`, which causes the `CopySpec` to be added to every zip archive configured in the extension. The idea behind this method is to provide an easy way to specify files that should be added to every zip.
+
+###### Hadoop Zip Extension `main` Method
+
+Invoking the `main` method results in the creation of a zip whose name is `projectName-projectVersion.zip` with no classifier. The idea behind this method is to provide a way to declare your zip when you only want to produce a single zip artifact.
+
+###### Hadoop Zip Extension `cluster` Method
+
+Invoking the `cluster` method results in the creation of a zip whose name is `projectName-projectVersion-clusterName.zip` with `clusterName` as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters.
