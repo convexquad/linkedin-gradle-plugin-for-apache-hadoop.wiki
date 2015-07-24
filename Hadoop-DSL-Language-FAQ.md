@@ -1,7 +1,7 @@
 #### Hadoop DSL Language FAQ
 
 ##### How do I clear previously declared job dependencies or workflow targets?
-See [Clearing Job Dependencies and Workflow Targets While Cloning](https://github.com/convexquad/hadoop-plugin/wiki/Hadoop-DSL-Language-Reference#clearing-job-dependencies-and-workflow-targets-while-cloning).
+See [Clearing Job Dependencies and Workflow Targets While Cloning](#clearing-job-dependencies-and-workflow-targets-while-cloning).
 
 ##### How do I set Hadoop job configuration parameters (like the amount of memory my jobs use)?
 **(Since version 0.3.6)** If you are using a subclass of the `HadoopJavaProcessJob` class (such as `hadoopJavaJob`, `hiveJob`, `javaJob`, `pigJob`, `kafkaPushJob` or `voldemortBuildPushJob`), you can Hadoop job configuration parameters using the following syntax:
