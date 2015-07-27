@@ -1,3 +1,10 @@
+#### Table of Contents
+* [Azkaban Features](#azkaban-features)
+  * [Azkaban Tasks](#azkaban-tasks)
+    * [gradle buildAzkabanFlows](#gradle-buildazkabanflows)
+    * [gradle writeAzkabanPluginJson](#gradle-writeazkabanpluginjson)
+    * [gradle azkabanUpload](#gradle-azkabanupload)
+
 #### Azkaban Features
 The Hadoop Plugin comes with tasks to compile the Hadoop DSL into job files for Azkaban and to upload zip files to Azkaban.
 
