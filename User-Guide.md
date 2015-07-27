@@ -1,4 +1,4 @@
-###### Table of Contents
+##### Table of Contents
 * [Overview](#overview)
   * [Using the Open-Source Plugin](#using-the-open-source-plugin)
   * [Using the Plugin at LinkedIn](#using-the-plugin-at-linkedin)
