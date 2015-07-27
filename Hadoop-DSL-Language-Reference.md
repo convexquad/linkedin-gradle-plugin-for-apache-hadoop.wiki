@@ -1,5 +1,45 @@
 #### Table of Contents
-Here
+* [Hadoop DSL Language Reference](#hadoop-dsl-language-reference)
+  * [What the Hadoop DSL is Not](#what-the-hadoop-dsl-is-not)
+  * [Version Updates](#version-updates)
+  * [Building the Hadoop DSL](#building-the-hadoop-dsl)
+  * [Hadoop DSL GroovyDoc Jars](#hadoop-dsl-groovydoc-jars)
+  * [Hadoop DSL Source Jars](#hadoop-dsl-source-jars)
+  * [Learning the Hadoop DSL By Example](#learning-the-hadoop-dsl-by-example)
+    * [Declarative Workflows, Jobs and Their Dependencies](#declarative-workflows-jobs-and-their-dependencies)
+    * [Building the DSL](#building-the-dsl)
+    * [Gradle and Groovy Integration](#gradle-and-groovy-integration)
+    * [Gradle and Groovy Problems](#gradle-and-groovy-problems)
+    * [Variables, Names and Scope](#variables-names-and-scope)
+    * [Definition Sets](#definition-sets)
+    * [Workflow Functions](#workflow-functions)
+    * [Workflow Functions - Child Workflows](#workflow-functions---child-workflows)
+    * [Namespaces](#namespaces)
+    * [Hadoop Closures](#hadoop-closures)
+    * [Property Files](#property-files)
+    * [Property Sets](#property-sets)
+  * [Job Functions](#job-functions)
+    * [Job](#job)
+    * [CommandJob](#commandjob)
+    * [HadoopJavaProcessJob](#hadoopjavaprocessjob)
+    * [HadoopJavaJob](#hadoopjavajob)
+    * [HiveJob](#hivejob)
+    * [JavaJob](#javajob)
+    * [JavaProcessJob](#javaprocessjob)
+    * [NoOpJob](#noopjob)
+    * [PigJob and PigLiJob](#pigjob-and-piglijob)
+    * [VoldemortBuildPushJob](#voldemortbuildpushjob)
+    * [KafkaPushJob](#kafkapushjob)
+    * [Complete PigLiJob Example for Users at LinkedIn](#complete-piglijob-example-for-users-at-linkedin)
+  * [Expert Hadoop DSL Functionality by Example](#expert-hadoop-dsl-functionality-by-example)
+    * [Cloning Jobs, Workflows and Namespaces](#cloning-jobs-workflows-and-namespaces)
+    * [Clearing Job Dependencies and Workflow Targets While Cloning](#clearing-job-dependencies-and-workflow-targets-while-cloning)
+    * [Using Fully Qualified Names](#using-fully-qualified-names)
+    * [Scope Control Functions](#scope-control-functions)
+    * [lookup](#lookup)
+    * [global](#global)
+    * [Programming with Classes and Objects](#programming-with-classes-and-objects)
+  * [Hadoop DSL Language Reference FAQ](#hadoop-dsl-language-reference-faq)
 
 #### Hadoop DSL Language Reference
 This is the language reference for the **LinkedIn Gradle DSL for Apache Hadoop**. For the sake of brevity, we shall refer to the DSL as simply the "Hadoop DSL".
@@ -1027,5 +1067,5 @@ hadoop.cleanPath false
 hadoop.workflows.add(workflow1)
 ```
 
-#### Hadoop DSL Language Reference FAQ
+##### Hadoop DSL Language Reference FAQ
 [Hadoop DSL Language Reference FAQ](./Hadoop-DSL-Language-FAQ)
