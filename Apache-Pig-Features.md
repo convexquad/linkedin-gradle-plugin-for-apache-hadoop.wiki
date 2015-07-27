@@ -4,10 +4,10 @@
   * [Customizing the Pig Plugin Setup](#customizing-the-pig-plugin-setup)
   * [Setup the Hadoop Plugin to Run Pig Locally](#setup-the-hadoop-plugin-to-run-pig-locally)
   * [Pig Tasks](#pig-tasks)
-  * [gradle buildPigCache](#gradle-buildpigcache)
-  * [gradle run_your_script_name.pig](#gradle-run_your_script_namepig)
-  * [gradle showPigJobs](#gradle-showpigjobs)
-  * [gradle runPigJob -Pjob=jobName](#gradle-runpigjob--pjobjobname)
+    * [gradle buildPigCache](#gradle-buildpigcache)
+    * [gradle run_your_script_name.pig](#gradle-run_your_script_namepig)
+    * [gradle showPigJobs](#gradle-showpigjobs)
+    * [gradle runPigJob -Pjob=jobName](#gradle-runpigjob--pjobjobname)
   * [Known Issues](#known-issues)
 
 #### Apache Pig Features
@@ -70,10 +70,10 @@ Note that in the local setup, you must specify the default udf imports yourself 
 ##### Pig Tasks
 Now that you have the Plugin set up, you can run Pig tasks. You can quickly run parameter-less Pig scripts with the `run_your_script_name.pig` tasks, or run Pig scripts with parameters by configuring them with the Hadoop DSL.
 
-##### gradle buildPigCache
+###### gradle buildPigCache
 This task is called automatically by the other Pig tasks. You don't need to run it.
 
-##### gradle run_your_script_name.pig
+###### gradle run_your_script_name.pig
 This task quickly runs a Pig script with NO Pig parameters and NO special JVM properties. In your Hadoop Plugin project, one of these tasks is generated for each for each .pig file found (recursively) under `<project dir>/src/main`. Running this command will do the following:
 
 * Copies the Pig scripts under `<project dir>/src/main`, the dependencies for the configuration `${dependencyConf}`, and the directory `<project dir>/resources` (if it exists) to the local directory `${pigCacheDir}`
@@ -84,10 +84,10 @@ This task quickly runs a Pig script with NO Pig parameters and NO special JVM pr
 
 You should occasionally blow away `${pigCacheDir}` and `${remoteCacheDir}`, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong jar dependencies (like your script is calling old versions of your UDF's), you might try this as well.
 
-##### gradle showPigJobs
+###### gradle showPigJobs
 This task will show all Pig jobs configured with the Hadoop DSL. Configuring a Pig job with the DSL will allow you to specify Pig parameters and JVM properties to be used with your script.
 
-##### gradle runPigJob -Pjob=jobName
+###### gradle runPigJob -Pjob=jobName
 This task runs a Pig job configured with the Hadoop DSL (the jobs that are displayed when you run showPigJobs).
 
 You must pass the fully-qualified name of the Pig job as the job name. The fully-qualified job names may not be obvious, so use showPigJobs to see them. This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties on the command line when it executes Pig.
