@@ -1,3 +1,12 @@
+#### Table of Contents
+* [Hadoop DSL Language FAQ](#hadoop-dsl-language-faq)
+  * [How do I clear previously declared job dependencies or workflow targets?](#how-do-i-clear-previously-declared-job-dependencies-or-workflow-targets)
+  * [How do I set Hadoop job configuration parameters (like the amount of memory my jobs use)?](#how-do-i-set-hadoop-job-configuration-parameters-like-the-amount-of-memory-my-jobs-use)
+  * [How can I affect the JVM properties of my Azkaban job?](#how-can-i-affect-the-jvm-properties-of-my-azkaban-job)
+  * [Can I split my DSL code into more than one file? For example, I would like to have one DSL file per workflow.](#can-i-split-my-dsl-code-into-more-than-one-file-for-example-i-would-like-to-have-one-dsl-file-per-workflow)
+  * [If I have my code split into more than one file, can I define something in one file and then refer to it in another?](#if-i-have-my-code-split-into-more-than-one-file-can-i-define-something-in-one-file-and-then-refer-to-it-in-another)
+  * [How can I escape strings in the Hadoop DSL?](#how-can-i-escape-strings-in-the-hadoop-dsl)
+
 #### Hadoop DSL Language FAQ
 
 ##### How do I clear previously declared job dependencies or workflow targets?
