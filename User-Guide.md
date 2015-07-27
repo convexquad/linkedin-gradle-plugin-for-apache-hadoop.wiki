@@ -1,3 +1,13 @@
+Table of Contents
+* [Overview](#overview)
+  * [Using the Open-Source Plugin](#using-the-open-source-plugin)
+  * [Using the Plugin at LinkedIn](#using-the-plugin-at-linkedin)
+  * [Plugin Tasks](#plugin-tasks)
+* [Apache Pig Features](#apache-pig-features)
+* [Azkaban Features](#azkaban-features)
+* [Hadoop DSL Features](#hadoop-dsl-features)
+* [Source Control Management Features](#source-control-management-features)
+
 #### Overview
 This is the **LinkedIn Gradle Plugin for Apache Hadoop** User Guide. For the sake of brevity, we will refer to the plugin as simply the "Hadoop Plugin".
 
