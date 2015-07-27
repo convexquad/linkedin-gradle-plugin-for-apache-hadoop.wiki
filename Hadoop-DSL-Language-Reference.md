@@ -1014,7 +1014,7 @@ myJob.uses 'src/main/bazz.pig'
 ```
 
 ###### global
-**(Deprecated since version 0.5.3 - use Hadoop DSL `definitionSet` instead)** The `global` method allows you to bind objects into global scope. In particular, any object with a "name" property can be bound into global scope.
+**(Deprecated since version 0.5.3 - Use Hadoop DSL `definitionSet` instead)** The `global` method allows you to bind objects into global scope. In particular, any object with a "name" property can be bound into global scope.
 
 It is intended for use when you need to create Hadoop DSL objects directly with the Groovy API. This can be useful as objects you create manually with the API are not automatically bound to any DSL scope - this enables you to add them to the global scope.
 
