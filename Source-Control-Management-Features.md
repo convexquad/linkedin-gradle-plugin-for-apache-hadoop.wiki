@@ -1,5 +1,26 @@
-#### Source Control Management Features
+#### Table of Contents
+        * [Hadoop DSL Features](#hadoop-dsl-features)
+          * [Building the DSL for Azkaban](#building-the-dsl-for-azkaban)
+          * [DSL Language Reference](#dsl-language-reference)
+[abain@abain-ld linkedin-gradle-plugin-for-apache-hadoop.wiki]$ cat Source-Control-Management-Features.md | ./gh-md-toc -
+        * [Source Control Management Features](#source-control-management-features)
+          * [Scm Features at LinkedIn](#scm-features-at-linkedin)
+          * [Scm Tasks](#scm-tasks)
+            * [gradle printScmMetadata](#gradle-printscmmetadata)
+            * [gradle buildScmMetadata](#gradle-buildscmmetadata)
+            * [gradle buildSourceZip](#gradle-buildsourcezip)
+            * [gradle writeScmPluginJson](#gradle-writescmpluginjson)
+            * [gradle buildHadoopZips](#gradle-buildhadoopzips)
+          * [Excluding Binary Resources from the Sources Zip](#excluding-binary-resources-from-the-sources-zip)
+          * [Configuring Hadoop Zip Archives with the Hadoop Zip Extension](#configuring-hadoop-zip-archives-with-the-hadoop-zip-extension)
+            * [hadoopRuntime Gradle Configuration](#hadoopruntime-gradle-configuration)
+            * [Hadoop Zip Extension libPath Method](#hadoop-zip-extension-libpath-method)
+            * [Hadoop Zip Extension base Method](#hadoop-zip-extension-base-method)
+            * [Hadoop Zip Extension main Method](#hadoop-zip-extension-main-method)
+            * [Hadoop Zip Extension cluster Method](#hadoop-zip-extension-cluster-method)
+            * [Configuring the Hadoop Zip Extension](#configuring-the-hadoop-zip-extension)
 
+#### Source Control Management Features
 **(Since version 0.3.9)** The Hadoop Plugin comes with features to record source control metadata about your artifacts, to build a source code zip for your project and to build Hadoop zip artifacts.
 
 It is useful to include this information with the zip file that you upload to Hadoop workflow schedulers like Azkaban. If something goes wrong with your workflow, you (or other developers, or the operations team) can download your zip file and examine the metadata and original source code to help determine the problem.
