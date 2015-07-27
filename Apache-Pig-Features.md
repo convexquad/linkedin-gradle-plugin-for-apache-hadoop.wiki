@@ -1,3 +1,15 @@
+#### Table of Contents
+* [Apache Pig Features](#apache-pig-features)
+  * [Setup the Pig Plugin](#setup-the-pig-plugin)
+  * [Customizing the Pig Plugin Setup](#customizing-the-pig-plugin-setup)
+  * [Setup the Hadoop Plugin to Run Pig Locally](#setup-the-hadoop-plugin-to-run-pig-locally)
+  * [Pig Tasks](#pig-tasks)
+  * [gradle buildPigCache](#gradle-buildpigcache)
+  * [gradle run_your_script_name.pig](#gradle-run_your_script_namepig)
+  * [gradle showPigJobs](#gradle-showpigjobs)
+  * [gradle runPigJob -Pjob=jobName](#gradle-runpigjob--pjobjobname)
+  * [Known Issues](#known-issues)
+
 #### Apache Pig Features
 The Hadoop Plugin comes with features that should make it much easier for you to quickly run and debug Pig scripts.
 
