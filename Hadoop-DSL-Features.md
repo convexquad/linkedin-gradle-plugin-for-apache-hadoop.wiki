@@ -1,5 +1,9 @@
-#### Hadoop DSL Features
+#### Table of Contents
+* [Hadoop DSL Features](#hadoop-dsl-features)
+  * [Building the DSL for Azkaban](#building-the-dsl-for-azkaban)
+  * [DSL Language Reference](#dsl-language-reference)
 
+#### Hadoop DSL Features
 The Hadoop Plugin comes with the Hadoop DSL, which makes it easy to specify workflows and jobs for Hadoop workflow schedulers.
 
 **(Since version 0.3.9)** If for some reason you need to disable the Hadoop DSL Plugin, you can pass `-PdisableHadoopDslPlugin` on the Gradle command line or add `disableHadoopDslPlugin=true` to your `gradle.properties` file.
