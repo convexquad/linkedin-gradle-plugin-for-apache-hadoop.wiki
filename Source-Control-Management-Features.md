@@ -17,9 +17,9 @@
     * [Configuring the Hadoop Zip Extension](#configuring-the-hadoop-zip-extension)
 
 #### Source Control Management Features
-**(Since version 0.3.9)** The Hadoop Plugin comes with features to record source control metadata about your artifacts, to build a source code zip for your project and to build Hadoop zip artifacts.
+**(Since version 0.3.9)** The Hadoop Plugin comes with features to record source control metadata about your artifacts, to build a source code archive for your project and to build Hadoop zip artifacts.
 
-It is useful to include this information with the zip file that you upload to Hadoop workflow schedulers like Azkaban. If something goes wrong with your workflow, you (or other developers, or the operations team) can download your zip file and examine the metadata and original source code to help determine the problem.
+It is useful to include the source code archive with the zip file that you upload to Hadoop workflow schedulers like Azkaban. If something goes wrong with your workflow, you (or other developers, or the operations team) can download your zip file and examine the metadata and original source code to help determine the problem.
 
 If for some reason you need to disable the ScmPlugin, you can pass `-PdisableScmPlugin` on the Gradle command line or add `disableScmPlugin=true` to your `gradle.properties` file.
 
@@ -40,7 +40,7 @@ This task builds a sources zip, starting from the root Gradle project and exclud
 This task writes out a default `.scmPlugin.json` file into your top-level project's root directory that contains the ScmPlugin's default configuration information.
 
 ###### gradle buildHadoopZips
-This task builds the Hadoop zip archives you have configured in your `build.gradle` file. See the section below on how to configure the Hadoop zip extension.
+This task builds the Hadoop zip archives you have configured in the Hadoop zip extension in your `build.gradle` file. See the section below on how to configure the Hadoop zip extension.
 
 ##### Excluding Binary Resources from the Sources Zip
 **(Since version 0.5.1 - Contributed by Anant Nag from the LinkedIn Hadoop Dev India Team)** By default, the `buildSourceZip` task excludes a few default directories from the zip, such as your project's build directories.
@@ -85,6 +85,10 @@ apply plugin: "hadoop"
  
 // Declare a hadoopRuntime dependency that will be added to the Hadoop zip archives
 hadoopRuntime "log4j:log4j:1.2.16"
+
+// Declare that your build depends on the Hadoop zips, and that the Hadoop zips depend on building the Hadoop DSL
+startHadoopZips.dependsOn buildAzkabanFlows
+build.dependsOn buildHadoopZips
  
 // Now configure the Hadoop zip extension
 hadoopZip {
