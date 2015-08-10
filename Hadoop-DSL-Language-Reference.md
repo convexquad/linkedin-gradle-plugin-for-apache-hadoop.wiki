@@ -513,7 +513,7 @@ hadoop {
   // evalHadoopClosures 'cluster2'
  
   // Or just evaluate them against every definition set you declared
-  evalHadoopClosures()    // You need to add the parentheses, so that Gradle will find the right overload
+  evalHadoopClosures()    // You need to add the parentheses, so that Groovy will find the right overload
 }
 ```
 
