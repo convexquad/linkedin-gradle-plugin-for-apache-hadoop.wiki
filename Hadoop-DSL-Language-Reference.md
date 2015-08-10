@@ -448,7 +448,7 @@ You could implement this idea with regular Groovy closures, but `hadoopClosure` 
 * Declare your definition sets with `definitionSet`
 * Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
 * Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
-* At the bottom, invoke the `evalHadoopClosures` method to evaluate your Hadoop closures against all the definition sets you declared (or just specific ones)
+* At the bottom, invoke the `evalHadoopClosures()` method to evaluate your Hadoop closures against all the definition sets you declared (or just specific ones)
 
 Another reason for using a `namespace` within a `hadoopClosure` is that compiled Hadoop DSL code within the `namespace` is written to its own subdirectory. When you build zip artifacts for each grid (perhaps by configuring the [Hadoop zip extension](./Source-Control-Management-Features#configuring-the-hadoop-zip-extension)), this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
 ```
@@ -513,7 +513,7 @@ hadoop {
   // evalHadoopClosures 'cluster2'
  
   // Or just evaluate them against every definition set you declared
-  evalHadoopClosures
+  evalHadoopClosures()    // You need to add the parentheses, so that Gradle will find the right overload
 }
 ```
 
