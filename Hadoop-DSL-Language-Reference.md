@@ -709,7 +709,7 @@ noOpJob('jobName') {           // Sets type=noop in the job file
 ###### PigJob and PigLiJob
 Extends the `HadoopJavaProcessJob` class. The job type for Apache Pig scripts. 
 
-At LinkedIn, we additionally have the PigLiJob type. You should use this type as Azkaban will set your grid jar dependencies correctly when it sees the pigLi job type.
+The `li-hadoop-plugin` jar additionally defines the `PigLiJob` type for users at LinkedIn. Within LinkedIn, you should use this type as Azkaban will set your grid jar dependencies correctly when it sees the `pigLi` job type. You should not use this job type outside of LinkedIn.
 ```
 pigLiJob('jobName') {          // Sets type=pigLi in the job file
   uses 'myScript.pig'          // Required. Sets pig.script=myScript.pig in the job file
