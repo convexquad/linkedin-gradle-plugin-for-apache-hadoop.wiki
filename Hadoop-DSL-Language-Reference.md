@@ -765,7 +765,7 @@ Extends the `HadoopJavaJob` class. The job type for Kafka build-and-push jobs.
 kafkaPushJob('jobName') {
   usesInputPath '/data/databases/MEMBER2/MEMBER_PROFILE/#LATEST'  // Required
   usesTopic 'kafkatestpush'                                       // Required
-  usesNameNode 'hdfs://eat1-magicnn01.grid.linkedin.com:9000'     // Required (Since version 0.5.3; optional in earlier versions)
+  usesNameNode 'hdfs://eat1-magicnn01.grid.linkedin.com:9000'     // Optional (Required in versions 0.5.3 through 0.5.14)
   usesBatchNumBytes 1000000                                       // Optional
   usesDisableSchemaRegistration true                              // Optional
   usesKafkaUrl 'eat1-ei2-kafka-vip-c.stg.linkedin.com:10251'      // Optional
