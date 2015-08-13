@@ -6,7 +6,7 @@
   * [Can I split my DSL code into more than one file? For example, I would like to have one DSL file per workflow.](#can-i-split-my-dsl-code-into-more-than-one-file-for-example-i-would-like-to-have-one-dsl-file-per-workflow)
   * [If I have my code split into more than one file, can I define something in one file and then refer to it in another?](#if-i-have-my-code-split-into-more-than-one-file-can-i-define-something-in-one-file-and-then-refer-to-it-in-another)
   * [How can I escape strings in the Hadoop DSL?](#how-can-i-escape-strings-in-the-hadoop-dsl)
-  * [I can't seem to define jobs in a Groovy each closure. What's wrong?](#how-can-i-escape-strings-in-the-hadoop-dsl)
+  * [I can't seem to define jobs in a Groovy each closure. What's wrong?](#i-cant-seem-to-define-jobs-in-a-groovy-each-closure-whats-wrong)
 
 #### Hadoop DSL Language FAQ
 
