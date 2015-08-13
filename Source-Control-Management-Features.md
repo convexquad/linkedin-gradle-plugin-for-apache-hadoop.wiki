@@ -117,7 +117,8 @@ hadoopZip {
     from("azkaban") {
       into "."
     }
-    from("azkaban/nertz") {
+    // You can add extra brackets to get lazy evaluation of a folder whose contents may change, such as the folder that gets populated when the Hadoop DSL builds
+    from { fileTree("azkaban/nertz").files } {
       into "."
     }
   }
@@ -128,7 +129,8 @@ hadoopZip {
     from("azkaban") {
       into "."
     }
-    from("azkaban/war") {
+    // You can add extra brackets to get lazy evaluation of a folder whose contents may change, such as the folder that gets populated when the Hadoop DSL builds
+    from { fileTree("azkaban/war").files } {
       into "."
     }
   }
