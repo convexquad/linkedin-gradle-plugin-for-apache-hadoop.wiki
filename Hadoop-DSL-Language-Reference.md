@@ -776,7 +776,7 @@ kafkaPushJob('jobName') {
 ```
 
 ###### Complete PigLiJob Example for Users at LinkedIn
-Here is a complete example of a workflow declaring a Pig jobs from the Hadoop Starter Kit multiproduct.
+Here is a complete example of a workflow declaring a Pig jobs from the Hadoop Starter Kit multiproduct (example Hadoop code internal to LinkedIn).
 ```
 apply plugin: 'li-hadoop'
 
