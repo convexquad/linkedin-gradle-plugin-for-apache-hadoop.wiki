@@ -14,6 +14,7 @@
     * [Hadoop Zip Extension base Method](#hadoop-zip-extension-base-method)
     * [Hadoop Zip Extension main Method](#hadoop-zip-extension-main-method)
     * [Hadoop Zip Extension cluster Method](#hadoop-zip-extension-cluster-method)
+    * [Hadoop Zip Extension zip Method](#hadoop-zip-extension-zip-method)
     * [Configuring the Hadoop Zip Extension](#configuring-the-hadoop-zip-extension)
 
 #### Source Control Management Features
@@ -111,8 +112,8 @@ hadoopZip {
     // from ... into ...
   }
  
-  // Invoke the "cluster" method to generate other zip files (with a classifier)
-  cluster("azkabanNertz") {
+  // Invoke the "zip" method to generate other zip files (with a classifier)
+  zip("azkabanNertz") {
     // Includes CopySpecs from "base" (if specified)
     from("azkaban") {
       into "."
@@ -123,8 +124,8 @@ hadoopZip {
     }
   }
  
-  // You can use cluster more than once to generate several zip files
-  cluster("azkabanWar") {
+  // You can use "zip" more than once to generate several zip files
+  zip("azkabanWar") {
     // Includes CopySpecs from "base" (if specified)
     from("azkaban") {
       into "."
