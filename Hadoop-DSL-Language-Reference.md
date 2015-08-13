@@ -761,6 +761,9 @@ voldemortBuildPushJob('jobName') {
 
 ###### KafkaPushJob
 Extends the `HadoopJavaJob` class. The job type for Kafka build-and-push jobs.
+
+This job type is not included with open-source Azkaban, but the jar for this job type is open-source at https://github.com/apache/kafka/tree/trunk/contrib/hadoop-producer. However, you may have to do some configuration within Azkaban to support using it.
+
 ```
 kafkaPushJob('jobName') {
   usesInputPath '/data/databases/MEMBER2/MEMBER_PROFILE/#LATEST'  // Required
