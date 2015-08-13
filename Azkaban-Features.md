@@ -47,3 +47,9 @@ The value for the `azkabanZipTask` key should be the name of a Gradle Zip task. 
 To use this task, first run the `writeAzkabanPluginJson` task described above and edit the `.azkabanPlugin.json` file appropriately. Then you can run this task. When the task runs, it will save your Azkaban session information under `~/.azkaban` as a file that only you can read. As long as your session is still valid, you will not have to re-enter your password.
 
 There are specific requirements to allocate a console that supports password masking. The task may tell you to set your `JAVA_HOME` correctly to match the version of Java declared in your `product-spec.json` (at LinkedIn) and to pass `--no-daemon` on the command line (or set `org.gradle.daemon=false` in your `gradle.properties` file). Once you take these steps, you will be able to use the task.
+```
+// If you get this message on your Mac, add something like this to your .bashrc:
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk1.8.0_05.jdk/Contents/Home
+
+// For Linux, use "which java" to determine the location of your java binary. Be sure to traverse symlinks all the way until you get the actual Java home directory.
+```
