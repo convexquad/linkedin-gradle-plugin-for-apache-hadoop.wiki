@@ -52,4 +52,6 @@ There are specific requirements to allocate a console that supports password mas
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk1.8.0_05.jdk/Contents/Home
 
 // For Linux, use "which java" to determine the location of your java binary. Be sure to traverse symlinks all the way until you get the actual Java home directory.
+// At LinkedIn , add something like this to your .bashrc:
+export JAVA_HOME=/export/apps/jdk/JDK-1_8_0_5
 ```
