@@ -75,7 +75,10 @@ Invoking the `base` method with a Gradle `CopySpec` causes the `CopySpec` to be 
 Invoking the `main` method results in the creation of a zip whose name is `projectName-projectVersion.zip` with no classifier. The idea behind this method is to provide a way to declare your zip when you only want to produce a single zip artifact.
 
 ###### Hadoop Zip Extension `cluster` Method
-Invoking the `cluster` method results in the creation of a zip whose name is `projectName-projectVersion-clusterName.zip` with `clusterName` as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters.
+*(Removed in version 0.5.15 - Use the `zip` method instead)* Invoking the `cluster` method results in the creation of a zip whose name is `projectName-projectVersion-clusterName.zip` with `clusterName` as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters.
+
+###### Hadoop Zip Extension `zip` Method
+*(Since version 0.5.15)* Invoking the `zip` method results in the creation of a zip whose name is projectName-projectVersion-zipName.zip with zipName as the classifier. The idea behind this method is to provide a way to produce different zip artifacts for different Hadoop clusters or workflow managers. Using this method is optional.
 
 ###### Configuring the Hadoop Zip Extension
 Here is an example:
