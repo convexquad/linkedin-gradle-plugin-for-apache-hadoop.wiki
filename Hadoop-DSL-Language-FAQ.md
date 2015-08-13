@@ -124,3 +124,31 @@ test2="mySchema": "foo": [ "bar": "bazz"]
 test3="\"mySchema\": \"foo\": [ \"bar\": \"bazz\"]"
 test4="{\n      \"type\" : \"record\",\n      \"name\" : \"member_summary\",\n      \"namespace\" : \"com.linkedin.data.derived\",\n      \"fields\" : [ {\n        \"name\" : \"memberId\",\n        \"type\" : [ \"null\", \"long\" ]\n      } ]\n    }"
 ```
+
+##### I can't seem to define jobs in a Groovy each closure. What's wrong?
+
+Tyler E. at LinkedIn noticed that he could not define jobs in a Groovy each closure. The following example failed:
+```
+workflow('foo') {
+  ['a': 1].each {
+    hadoopJavaJob('b') {
+      uses 'reminder.metrics.AvroMetricToAMFJob'
+    }
+    targets 'b'
+  }
+}
+  
+// fails with WorkflowJobChecker ERROR: Workflow foo declares that it targets b, but this target does not exist in the workflow.
+```
+The problem is that with Gradle, there's a funny interaction with closures (the use of "each" results in the application of a closure). The delegate of the closure resolves to the top-level Hadoop DSL scope instead of the workflow scope. To solve this problem (and get the jobs to be in the scope of the workflow in which they are declared), use a regular loop instead of an each closure.
+```
+workflow('foo') {
+  def m = ['a': 1]
+  for (entry in m) {
+    hadoopJavaJob('b') {
+      uses 'reminder.metrics.AvroMetricToAMFJob'
+    }
+  }
+  targets 'b'
+}
+```
