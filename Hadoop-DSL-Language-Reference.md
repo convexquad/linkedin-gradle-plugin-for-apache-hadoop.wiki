@@ -449,7 +449,7 @@ You could implement this idea with regular Groovy closures, but `hadoopClosure` 
 * Declare your definition sets with `definitionSet`
 * Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
 * Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
-* At the bottom, invoke the `evalHadoopClosures()` method to evaluate your Hadoop closures against all the definition sets you declared (or just specific ones)
+* At the bottom, invoke the `evalHadoopClosures` method to evaluate your Hadoop closures against the definition sets you declared (or the default definition set)
 
 Another reason for using a `namespace` within a `hadoopClosure` is that compiled Hadoop DSL code within the `namespace` is written to its own subdirectory. When you build zip artifacts for each grid (perhaps by configuring the [Hadoop zip extension](./Source-Control-Management-Features#configuring-the-hadoop-zip-extension)), this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
 ```
@@ -487,7 +487,7 @@ hadoopClosure closure: {
   }
 }
  
-// You can have multiple hadoopClosure blocks.
+// You can have multiple hadoopClosure blocks. Remember that you can have them in any order, since the evaluation is deferred.
 hadoopClosure closure: {
   namespace(definitionSetName()) {
     workflow('workflow2') {
@@ -509,12 +509,12 @@ hadoop {
   buildPath "jobs"
   cleanPath false
  
-  // You can evaluate your Hadoop closures against specified definition sets
-  // evalHadoopClosures 'cluster1'
-  // evalHadoopClosures 'cluster2'
- 
-  // Or just evaluate them against every definition set you declared
-  evalHadoopClosures()    // You need to add the parentheses, so that Groovy will find the right overload
+  // You can evaluate your Hadoop closures against the default definition set, if you don't have named sets
+  // evalHadoopClosures()  // You need to add the parentheses, so that Groovy will find the right overload
+
+  // More often, you will evaluate your Hadoop closures against your named definition sets
+  evalHadoopClosures 'nertz'
+  evalHadoopClosures 'war'
 }
 ```
 
