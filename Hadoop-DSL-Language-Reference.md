@@ -620,7 +620,7 @@ pigJob('jobName') {               // Sets type=pig n the job file
   ]
   // All other HadoopJavaProcessJob syntax is supported
 }
-``
+```
 
 ###### SparkJob
 **(Since version 0.6.5)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
@@ -650,9 +650,6 @@ sparkJob('jobName') {
 
 ###### KafkaPushJob
 Extends the `HadoopJavaJob` class. The job type for Kafka build-and-push jobs.
-
-This job type is not included with open-source Azkaban, but the jar for this job type is open-source at https://github.com/apache/kafka/tree/trunk/contrib/hadoop-producer. However, you may have to do some configuration within Azkaban to support using it.
-
 ```
 kafkaPushJob('jobName') {
   usesInputPath '/data/databases/MEMBER2/MEMBER_PROFILE/#LATEST'  // Required
