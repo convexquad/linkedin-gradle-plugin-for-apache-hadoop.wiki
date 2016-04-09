@@ -63,12 +63,17 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
-| **0.5.17** | **Hadoop Plugin zip extension and `azkabanUpload` task work correctly with `hadoopClosure`. Last recommended version in the 0.5.x series.** |
+| **0.8.x** | **(Recommended) 0.8.x series includes latest minor improvements and fixes** |
+| 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
+| 0.7.10 | New HadoopShell job type |
+| 0.6.10 | Added applyProfile method. Last recommended version in the 0.6.x series. |
+| 0.6.5 | Support for Apache Spark job type |
+| 0.5.17 | Hadoop Plugin zip extension and `azkabanUpload` task work correctly with `hadoopClosure`. Last recommended version in the 0.5.x series. |
 | 0.5.15 | The `nameNode` property on `KafkaPushJob` is not required again. |
 | 0.5.8 | Support for `hadoopClosure` |
 | 0.5.3	| Support for `definitionSet`. The `nameNode` property on `KafkaPushJob` types is now required. |
 | 0.5.2 | Support for `namespace` |
-| **0.4.7** | **Last stable version before 0.5.x features** |
+| 0.4.7 | Last stable version before 0.5.x features |
 | 0.4.5	| You can use objects as values with `set <properties, jvmProperties, confProperties>`. They will be converted to strings at build time. Added `usesDisableAuditing` method for the `KafkaPushJob` job type. |
 | 0.4.2	| Ability to clear workflow targets and job dependencies; read-before-write static check is now a warning instead of an error |
 | 0.4.1	| Support for child workflows |
@@ -80,15 +85,11 @@ To compile the Hadoop DSL into Azkaban job and property files, see [Azkaban Feat
 
 Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted by the Hadoop DSL, but eventually the Hadoop Plugin may include compilers for other schedulers such as Apache Oozie.
 
-##### Hadoop DSL GroovyDoc Jars
-The Hadoop Plugin builds a complete set of GroovyDoc jars for the Hadoop DSL classes (and for most of the classes in the Hadoop Plugin) as project artifacts.
+##### Hadoop DSL Source Code
+If you need to know exactly how something works, you can check the Hadoop DSL source code. You can check the source code on GitHub at https://github.com/linkedin/linkedin-gradle-plugin-for-apache-hadoop/tree/master/hadoop-plugin/src/main/groovy/com/linkedin/gradle/hadoopdsl.
 
-At LinkedIn, you can find the latest GroovyDoc jar by going to `go/artifactory` and running the search `hadoop-plugin-*-groovydoc.jar`. Download the latest GroovyDoc jar into a directory and explode the docs by running `jar xvf hadoop-plugin-VERSION-groovydoc.jar`.
-
-##### Hadoop DSL Source Jars
-If need be, you can check the Hadoop DSL source code if you need to know exactly how something works. The Hadoop Plugin builds a complete set of source jars as project artifacts.
-
-At LinkedIn, the source jars are published in Artifactory in the same way as GroovyDoc jars; just search for `hadoop-plugin-*-sources.jar` instead. Of course, you can also just look through the code in GitHub.
+##### Hadoop DSL GroovyDoc and Sources Jars
+The Hadoop Plugin includes a complete set of GroovyDoc and sources jars for all the classes in the Hadoop Plugin, including the the Hadoop DSL classes. These jars are published to Bintray at https://bintray.com/convexquad/maven/linkedin-gradle-plugin-for-apache-hadoop/view#files/com/linkedin/hadoop-plugin/hadoop-plugin. Once you download the jar you want, explode it using "jar xvf <jarFile>" to get the actual GroovyDoc or sources.
 
 ##### Learning the Hadoop DSL By Example
 ###### Declarative Workflows, Jobs and Their Dependencies
@@ -96,15 +97,15 @@ The basic idea of the Hadoop DSL is to write down your Hadoop workflows, jobs an
 ```
 hadoop {
   // Write down where you want the job files to be generated!
-  buildPath "conf/jobs"
+  buildPath "azkaban"
  
   // Write down your workflows!
   workflow('workflow1') {
     hiveJob('job1') {   // job1 has no other jobs on which it depends
-      usesQuery 'show tables;'
+      uses 'hello.q'
     }
  
-    pigLiJob('job2') {
+    pigJob('job2') {
       uses 'src/main/pig/pigScript.pig'
       depends 'job1'    // job2 depends on job1
     }
@@ -128,14 +129,14 @@ When the task that compiles the DSL into Azkaban job files runs, it doesn't just
 No other jobs in the DSL get built. The reason for this is so that you can declare jobs and workflows in the global scope (outside of a `hadoop` block) and then easily manipulate them later - just like global variables!
 
 We'll see an example of how this is useful once we discuss cloning jobs and workflows. If you are just getting started, you probably want to add all your workflows within a `hadoop` block (and all your jobs within those workflows), so that all the workflows you declare get built.
-``` 
+```
 // NOT built - not in a workflow!
-pigLiJob('job1') {
+pigJob('job1') {
 }
  
 // NOT built - not in a hadoop block!
 workflow('workflow1') {
-  pigLiJob('job1') {
+  pigJob('job1') {
   }
   targets 'job1'
 }
@@ -149,24 +150,29 @@ propertyFile('propertyFile1') {
  
 hadoop {
   // Specify where to generate the job files
-  buildPath "conf/jobs"
+  buildPath "azkaban"
  
   workflow('workflow1') {
-    pigLiJob('job1') { // NOT built - nothing transitively depends on it!
+    pigJob('job1') {        // NOT built - nothing transitively depends on it!
+      uses 'src/main/pig/pigScript.pig'
     } 
-    pigLiJob('job2') { // Built
+    pigJob('job2') {        // Built
+      uses 'src/main/pig/pigScript.pig'
     }
-    pigLiJob('job3') {
-      depends 'job2'   // Causes job2 to be built
+    pigJob('job3') {
+      uses 'src/main/pig/pigScript.pig'
+      depends 'job2'        // Causes job2 to be built
     }
     hiveJob('job4') {
-      depends 'job2'   // Causes job2 to be built
+      uses 'src/main/hive/hello.q'
+      depends 'job2'        // Causes job2 to be built
     }
     targets 'job3', 'job4'  // workflow1 targets job3 and job4, this causes job3 and job4 to be built
   }
  
   // NOT built - not in a workflow!
-  pigLiJob('job1') {
+  pigJob('job1') {
+    uses 'src/main/pig/pigScript.pig'
   }
  
   workflow('workflow2') {
@@ -177,7 +183,7 @@ hadoop {
 // You can have more than one hadoop block if you like, perhaps it makes your DSL code easier to read.
 // You don't need to re-specify the buildPath if you already specified it from another hadoop block.
 hadoop {
-  workflow('workflow3) {
+  workflow('workflow3') {
     // More jobs here
   }
 }
@@ -186,6 +192,10 @@ hadoop {
 ###### Gradle and Groovy Integration
 The DSL is just fancy Groovy + Gradle. Since it's an embedded DSL, you can use Groovy anywhere, or access Gradle functionality by writing code in-line in the DSL.
 ```
+hadoop {
+  buildPath "azkaban"
+}
+  
 // It's just Groovy! You can write down Groovy directly in the DSL.
 def myVariable1 = true
 def myVariable2 = true
@@ -199,12 +209,12 @@ def countByCountryJob3 = 'count_by_country3.job'
  
 workflow('workflow1') {
   if (myVariable1) {     // No, REALLY it's just Groovy. You can write down code blocks, import classes,
-    pigLiJob('job1') {   // define and call functions, etc. in the DSL.
+    pigJob('job1') {     // Define and call functions, etc. in the DSL.
       uses 'src/main/pig/count_by_country1.job'    // Groovy can use single-quoted strings, but note the gotcha below!
     }
   }
   else {
-    pigLiJob('job2') {
+    pigJob('job2') {
       if (myVariable2) {
         uses "${pigSrcDir}/count_by_country2.job"  // Groovy GOTCHA: to do ${dollar sign replacement}, you MUST use a double-quoted string.
       }
@@ -216,7 +226,7 @@ workflow('workflow1') {
  
   // Since it's Groovy, you can do things like add jobs in a loop, and declare that the workflow targets all of them.
   for (int i = 0; i < 3; i++) {
-    pigLiJob("myPigJob${i}") {
+    pigJob("myPigJob${i}") {
       uses "${pigSrcDir}/pigScript${i}.pig"
     }
     targets "myPigJob${i}"  // The workflow targets method is additive, so the workflow will depend on all the jobs in the loop
@@ -224,10 +234,10 @@ workflow('workflow1') {
   
   myFunction()  // Invoke the Groovy function we defined earlier
 }
-
+ 
 // REALLY, REALLY it's just Groovy. The variable workflow2 is now a Workflow object (that contains a Pig job) that you can
 // manipulate programmatically. We'll get into this later.
-def workflow2 = workflow('workflow2') { pigLiJob('job3') { } }
+def workflow2 = workflow('workflow2') { pigJob('job3') { } }
 ```
 
 If you were paying close attention, you might have wondered how the DSL keywords like `workflow` or `pigJob` are implemented. These are just Groovy methods exposed by the Hadoop Plugin that set properties that can be later used by the Plugin during its build phase. Remember, it's just Groovy!
@@ -243,6 +253,43 @@ def myVariable2 = '${myVariable1}'  // Is the string "${myVariable1}"
 def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 ```
 
+* Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
+* Additionally, Groovy `def` closures (functions) have a funny interaction with Gradle that causes the delegate of the closure to always be set to the scope in which they are declared, instead of the scope in which the closure is invoked. This means that if you declare a Groovy `def` function in global scope, it will always evaluate in the context of global scope, even if you call the function from another scope. To get around this problem, declare Groovy defs in the scope in which you wish to use them.
+```
+hadoop {
+  buildPath "azkaban"
+}
+  
+// WARNING: This will run five times, because we return out of the closure and not out of the loop
+[1, 2, 3, 4, 5].each { index ->
+  println index
+  if (index == 1) return index;
+}
+  
+// WARNING: calling this will create jobs in global scope, even if called from within another scope
+def globalScopeDef = { index ->
+  job("jobName${index}") { }
+}
+  
+workflow('workflow1') {
+  for (int index = 1; index <= 5; index++) {
+    globalScopeDef(index);  // WARNING: These jobs declared in global scope!
+    println(lookup(".jobName${index}").name)
+  }
+  
+  // Since this def is created in workflow scope, it will create jobs in the workflow
+  def localScopeDef = { index ->
+    job("jobName${index}") { }
+  }
+  
+  for (int index = 1; index <= 5; index++) {
+    localScopeDef(index);   // OK: These jobs declared in workflow1 scope like you intended
+    println(lookup(".workflow1.jobName${index}").name)
+  }
+}
+// Lesson: be careful using Groovy each closures, and define Groovy def functions in the scope in which you want to use them
+```
+
 ###### Variables, Names and Scope
 You might have noticed that whenever we have created workflows or jobs in the DSL, that we have named them with a string - for example, `pigJob('job2')`. As a programming language, the most interesting thing about the Hadoop DSL is that it has explicit (static) scope, but dynamic name resolution at build time.
 
@@ -255,99 +302,37 @@ int z = 2;
 However, in the Hadoop DSL, the names will be resolved at build time for you:
 ```
 workflow('workflow1') {
-  targets 'job1'                  // job1 is not defined yet, but that's ok
-  job('job1') { depends 'job2' }  // Now job1 is defined - job2 is not defined yet, but that's ok
-  job('job2') { }                 // Now both job1 and job2 are defined - at build time, everything will resolve correctly
+  targets 'job1'                  // job1 is not defined yet, but that's ok
+  job('job1') { depends 'job2' }  // Now job1 is defined - job2 is not defined yet, but that's ok
+  job('job2') { }                 // Now both job1 and job2 are defined - at build time, everything will resolve correctly
 }
 ```
-The DSL has proper scoping, similar to a programming language. In addition to the local name, each object named in the DSL has an explicit fully-qualified name. For most users, you won't need to use the fully-qualified name, but advanced users may find this helpful.
+The DSL has proper scoping, similar to a programming language. In addition to the local name, each object named in the DSL has an explicit fully qualified name. Fully qualified names start with a dot (to distinguish them from locally qualified names). For most users, you won't need to use the fully qualified name, but advanced users may find this helpful. You can learn more about the name resolution process for fully qualified and locally qualified names in the section on qualified names.
 ```
-workflow('workflow1') { }  // The name workflow1 is now bound in global scope with the fully-qualified name workflow1
-hiveJob('job1') { }        // The name job1 is now bound in global scope with the fully-qualified name job1
-workflow('workflow1') { }  // Error! You can't redefine workflow1 in global scope!
-hiveJob('job1') { }        // Error! You can't redefine job1 in global scope!
- 
+workflow('workflow1') { }     // The name workflow1 is now bound in global scope with the fully-qualified name workflow1
+hiveJob('job1') { }           // The name job1 is now bound in global scope with the fully-qualified name job1
+// workflow('workflow1') { }  // Error! You can't redefine workflow1 in global scope!
+// hiveJob('job1') { }        // Error! You can't redefine job1 in global scope!
+ 
 hadoop {
-  workflow('workflow1') {  // The name workflow1 is now bound in hadoop scope with the fully-qualified name .hadoop.workflow1. The name workflow1 now hides the previously-declared workflow1 within the global scope.
-    pigLiJob('job1') {     // The name job1 is now bound in .hadoop.workflow1 scope with the fully-qualified name .hadoop.workflow1.job1. The name job1 now hides the previously-declared job1 within the global scope.
-    }
-    targets 'job1'         // This job1 will resolve at build time to .hadoop.workflow1.job1
-  }
- 
-  workflow('workflow1') {  // Error! You can't redefine workflow1 in hadoop scope!
-  }
- 
-  workflow('workflow2') {
-    addJob('job1') {       // This job1 will resolve to job1 in global scope. This method adds a clone of job1 to workflow2 and binds it in workflow2 scope.
-    }
-    targets 'job1'         // This job1 then resolves to the job1 we just added to workflow2 scope.
-  }
-}
-```
-
-###### Definition Sets
-**(Since version 0.5.3)** To get around the problem that Groovy `def` variables are limited to the scope of the Gradle file in which they are declared, the Hadoop DSL declarative definition sets. You can think of a definition set as a named set of Groovy `def` variables.
-
-The values of variable in a definition set can be retrieved with the `lookupDef` method. You can use `lookupDef` purely to lookup values that you think of as Hadoop DSL property values, or you can use it directly with Groovy logic that affects how you construct Hadoop DSL elements. When you use `lookupDef` to get the value of a definition, it will first look for the definition in the current definition set. If it is not found, it will then check the default definition set (called "default").
-
-You can change the current definition set with the `setDefinitionSet` method and retrieve the current definition set name by using the `definitionSetName` method. This allows you to have Groovy logic that is customized for each definition set. To reset the current definition set to the default definition set, call `setDefinitionSet` with the name "default".
-
-Since definition sets are meta-level constructs (you can use them to affect your Groovy logic), they are not technically named Hadoop DSL elements. Thus, definition sets are not added to Hadoop DSL scopes, and you cannot use them with the regular lookup function. Definition sets always exist in their plugin-wide scope, regardless of where they are declared.
-```
-// Add definitions to the default definition set (called "default")
-definitionSet defs: [
-  var1: "val1",
-  var2: "val2"
-]
- 
-// Create a new named definition set
-definitionSet name: "context1", defs: [
-  var2: 'VAL2'
-  var3: 3
-]
- 
-// If you redeclare an existing definition set, the existing one is updated. This allows you to extend
-// definition sets across more than one file.
-definitionSet name: "context1", defs: [
-  var4: true
-]
- 
-// Now you can use the lookupDef method to lookup the values in any Gradle file
-assert(lookupDef("var1") == "val1")  // From the default definition set
- 
-setDefinitionSet "context1"          // Set the current definition set to be context1
-assert(lookupDef("var1") == "val1")  // var1 is not in the definition set context1, but is in the default set
-assert(lookupDef("var2") == "VAL2")  // var2 is found in the definition set context1
-assert(lookupDef("var3") == 3)       // var3 is found in the definition set context1
- 
-setDefinitionSet "default"           // Reset the current definition set to be the default set
-assert(lookupDef("var2") == "val2")  // This time we find var2 in the default definition set
- 
-// One use case of lookupDef is to set configurable property values
-job('job1') {
-  set properties: [
-    'property1': lookupDef('var1')
-  ]
-}
- 
-// Another is to use lookupDef to affect your actual Groovy logic
-setDefinitionSet 'context1'
- 
-if (lookupDef('var4') == true) {
-  // Do something
-} else {
-  // Do something else
-}
- 
-// You can use the definitionSetName method to get the name of the current definition set. Often, you
-// will want to encapsulate definitionSet-specific logic within its own namespace to avoid name clashes.
-namespace(definitionSetName()) {
-  if (definitionSetName() == "cluster1") {
-    // cluster1-specific logic
-  }
-  else if (definitionSetName() == "default") {
-    // etc.
-  }
+  buildPath "azkaban"
+  
+  workflow('workflow1') {     // The name workflow1 is now bound in hadoop scope with the fully-qualified name .hadoop.workflow1. The name workflow1 now hides the previously-declared workflow1 within the global scope.
+    pigJob('job1') {          // The name job1 is now bound in .hadoop.workflow1 scope with the fully-qualified name .hadoop.workflow1.job1. The name job1 now hides the previously-declared job1 within the global scope.
+      uses 'pigScript.pig'
+    }
+    targets 'job1'            // This job1 will resolve at build time to .hadoop.workflow1.job1
+  }
+ 
+  // workflow('workflow1') {  // Error! You can't redefine workflow1 in hadoop scope!
+  // }
+ 
+  workflow('workflow2') {
+    addJob('job1') {          // This job1 will resolve to job1 in global scope. This method adds a clone of job1 to workflow2 and binds it in workflow2 scope.
+      uses 'hello.q'
+    }
+    targets 'job1'            // This job1 then resolves to the job1 we just added to workflow2 scope.
+  }
 }
 ```
 
@@ -355,12 +340,14 @@ namespace(definitionSetName()) {
 As you have seen, workflows in the Hadoop DSL are collections of jobs and property files. The workflow declares job targets, and the jobs have dependencies between them that determine the topological order in which the jobs in the workflow will execute.
 ```
 workflow('workflowName') {
-  // Declare your jobs
-  // Then declare the target jobs on which your workflow depends. The build process will transitively walk these dependencies when it builds the jobs.
-  targets 'job1', 'job2'
+  // Declare your jobs
+  job('job1') { }
+  job('job2') { }
+  // Then declare the target jobs on which your workflow depends. The build process will transitively walk these dependencies when it builds the jobs.
+  targets 'job1', 'job2'
 }
-
-// You can also declare workflows inside of workflows! See the section below on inner workflows.
+ 
+// You can also declare workflows inside of workflows! See the section on child workflows.
 ```
 
 ###### Workflow Functions - Child Workflows
@@ -370,167 +357,60 @@ Another way this can be useful is to declare a workflow once in global scope, th
 
 For Azkaban, the Hadoop DSL will build job files for child workflows in subfolders of the folder in which the parent flow is built. We made the design decision that the child workflows do not actually produce Azkaban "embedded" flow types. Rather, when you examine the parent workflow in Azkaban, the entire flow (including the child workflows) will appear in Azkaban as one seamless flow (although you will see obvious places in the flow where the child workflows begin and end).
 ``` 
+hadoop {
+  buildPath "azkaban"
+}
+ 
 workflow('parentFlow') {
-  job('job1') { ... }
- 
-  // Declare a child workflow
-  workflow('childFlow1') {
-    flowDepends 'job1'        // Use the flowDepends method to declare dependencies on jobs (and other child workflows) in the parent workflow
-    job('job2') {
-      ...
-    }
-    targets 'job2'
-  }
- 
-  job('job2') {
-    depends 'childFlow1'      // Jobs can now depend on child workflows
-  }
- 
-  workflow('childFlow2') {
-    flowDepends 'childFlow1'  // Child workflows can depend on other child workflows (in the parent workflow)
-     
-    // You can declare workflows inside of workflows inside of workflows, etc.
-    workflow('grandChildFlow1') {
-      ...
-    }
- 
-    targets 'grandChildFlow1'
-  }
- 
-  targets 'job2', 'childFlow2' // The overall parent workflow can depend on its child workflows
-}
-```
-
-###### Namespaces
-**(Since version 0.5.1)** To prevent name clashes within a scope, you can nest Hadoop DSL elements within a namespace. You can then clone a namespace (including all of its child elements) to a new namespace, and then customize elements within the new namespace using the `lookup` function.
-```
-hadoop {
-  buildPath "conf/jobs"
- 
-  namespace('namespace1') {
-    workflow('workflow1') { // Bound in the namespace1 scope with fully qualified name .hadoop.namespace1.workflow1
-      pigJob('pigJob1') {   // Fully qualified name of the job is .hadoop.namepsace1.workflow1.pigJob1
-        uses 'src/main/pig/pigScript1.pig'
-      }
-      targets 'pigJob1'
-    }
-  }
- 
-  // For convenience, if you declare the same namespace more than once, it will continue
-  // the previous namespace
-  namespace('namespace1') {
-    workflow('workflow2') {
-      pigJob('pigJob2') {
-        uses 'src/main/pig/pigScript2.pig'
-      }
-      targets 'pigJob2'
-    }
-  }
- 
-  // Clone the entire namespace1 into namespace2 and customize the jobs there
-  addNamespace('namespace1', 'namespace2') {
-    lookup('workflow2') {
-      lookup('pigJob2') {
-        uses 'src/main/pig/PIGSCRIPT2.pig'
-      }
-    }
-  }
-}
-```
-
-###### Hadoop Closures
-**(Since version 0.5.8)** Hadoop closures are a feature that makes it easy to re-evaluate Hadoop DSL code against different definition sets. Together with `namespace` and `definitionSet`, `hadoopClosure` is intended to make it possible for you to build Hadoop DSL workflows customized for different Hadoop clusters (although this is not the only use-case).
-
-The basic idea is that since closures are first-class constructs in Groovy, you can save a reference to a closure and evaluate it as many times as you wish. In general, you usually would like to evaluate your `hadoopClosure` blocks for each `definitionSet` that you have defined.
-
-To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate the contents of a `hadoopClosure` within a `namespace`.
-
-You could implement this idea with regular Groovy closures, but `hadoopClosure` automates some of the steps for you. To use `hadoopClosure`, do the following:
-* Declare your definition sets with `definitionSet`
-* Use a `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each `definitionSet`
-* Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully-qualified names
-* At the bottom, invoke the `evalHadoopClosures` method to evaluate your Hadoop closures against the definition sets you declared (or the default definition set)
-
-Another reason for using a `namespace` within a `hadoopClosure` is that compiled Hadoop DSL code within the `namespace` is written to its own subdirectory. When you build zip artifacts for each grid (perhaps by configuring the [Hadoop zip extension](./Source-Control-Management-Features#configuring-the-hadoop-zip-extension)), this makes it easy to use a Gradle `CopySpec` that picks out the correct subdirectory for that particular grid.
-```
-// Example of using Hadoop closures for multi-grid builds. First, declare definition sets for each grid.
-definitionSet name: 'nertz', defs: [
-  var1 : 'val1_nertz',
-  var2 : true
-]
-definitionSet name: 'war', defs: [
-  var1 : 'val1_war',
-  var2 : false
-]
- 
-// Now declare hadoopClosure blocks for each set of Hadoop DSL code blocks you want re-evaluated per grid.
-// The hadoopClosure block is just like a regular hadoop block except that its evaluation is deferred.
-hadoopClosure closure: {
-  // You should usually encapsulate Hadoop DSL code in a hadoopClosure within
-  // within a namespace so that the fully-qualified element names will be unique.
-  namespace(definitionSetName()) {  // Returns the current definition set name!
-    workflow('workflow1') {
-      pigJob('pigJob1') {
-        uses 'src/main/pig/pigScript.pig'
-      }
-      // Another use case is to customize runtime logic per definition set
-      if (lookupDef('var2')) {
-        noOpJob('noOpJob1') {
-          depends 'pigJob1'
-        }
-        targets 'noOpJob1'
-      }
-      else {
-        targets 'pigJob1'
-      }
-    }
-  }
-}
- 
-// You can have multiple hadoopClosure blocks. Remember that you can have them in any order, since the evaluation is deferred.
-hadoopClosure closure: {
-  namespace(definitionSetName()) {
-    workflow('workflow2') {
-      noOpJob('noOpJob1') {
-        set properties: [
-          'foo' : 'bar'
-        ]
-      }
-      targets 'noOpJob1'
-    }
-  }
-}
- 
-// Then have a regular hadoop block. You can have regular Hadoop DSL code in it like normal, except
-// that it is evaluated immediately (like normal) instead of the deferred evaluation you get with
-// hadoopClosure blocks. You might want to leave some of your code in a regular hadoop block; it's
-// up to you!
-hadoop {
-  buildPath "jobs"
-  cleanPath false
- 
-  // You can evaluate your Hadoop closures against the default definition set, if you don't have named sets
-  // evalHadoopClosures()  // You need to add the parentheses, so that Groovy will find the right overload
-
-  // More often, you will evaluate your Hadoop closures against your named definition sets
-  evalHadoopClosures 'nertz'
-  evalHadoopClosures 'war'
+  job('job1') { }
+ 
+  // Declare a child workflow
+  workflow('childFlow1') {
+    flowDepends 'job1'        // Use the flowDepends method to declare dependencies on jobs (and other child workflows) in the parent workflow
+    job('job2') { }
+    targets 'job2'
+  }
+ 
+  job('job2') {
+    depends 'childFlow1'      // Jobs can now depend on child workflows
+  }
+ 
+  workflow('childFlow2') {
+    flowDepends 'childFlow1'  // Child workflows can depend on other child workflows (in the parent workflow)
+     
+    // You can declare workflows inside of workflows inside of workflows, etc.
+    workflow('grandChildFlow1') {
+      // ...
+    }
+ 
+    targets 'grandChildFlow1'
+  }
+ 
+  targets 'job2', 'childFlow2' // The overall parent workflow can depend on its child workflows
 }
 ```
 
 ###### Property Files
-You can easily build property files. Like anything else, you have to add them to a `hadoop` block for them to actually get built.
+You can easily build property files. Like anything else, you have to add them to a `hadoop` block for them to actually get built. Property files can inherit from Hadoop DSL property sets using the `baseProperties` method - see the section on property sets for more information.
 ```
 hadoop {
-  buildPath "conf/jobs"
- 
-  // This will build the file common.properties containing myPropertyA=valA and myPropertyB=valB
-  propertyFile('common') {
-    set properties: [
-      'myPropertyA' : 'valA',
-      'myPropertyB' : 'valB'
-    ]
-  }
+  buildPath "azkaban"
+ 
+  // This will build the file common.properties
+  propertyFile('common') {
+    // baseProperties 'common'  // Inherit properties from a Hadoop DSL property set - see property sets for more information
+    set properties: [           // Sets myPropertyA=valA and myPropertyB=valB in the properties file
+      'myPropertyA' : 'valA',
+      'myPropertyB' : 'valB'
+    ]
+    set hadoopProperties: [     // Sets hadoop-inject.mapred.foo.bar=foobar in the properties file
+      'mapred.foo.bar' : 'foobar'
+    ]
+    set jvmProperties: [        // Sets jvm.args=-jvmPropertyName1=jvmPropertyValue1 -jvmPropertyName2=jvmPropertyValue2 in the properties file
+      'jvmPropertyName1' : 'jvmPropertyValue1',
+      'jvmPropertyName2' : 'jvmPropertyValue2'
+    ]
+  }
 }
 ```
 
@@ -538,55 +418,58 @@ hadoop {
 **(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that they can inherit from other property sets; then jobs and property files can inherit from a property set. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
 
 Property sets are in-memory abstractions only; to actually write properties to disk, declare a `propertyFile` or job that inherits from your property set and build that instead.
+
+You can use `set properties`, `set jvmProperties`, and either `set confProperties` or `set hadoopProperties` with property sets. The last two both set Hadoop job configuration properties and are synonymous.
 ```
 propertySet('common') {
-  set properties: [
-    'myPropertyA' : 'valA',
-    'myPropertyB' : 'valB'
-  ]
+  set properties: [
+    'myPropertyA' : 'valA',
+    'myPropertyB' : 'valB'
+  ]
 }
- 
+ 
 propertySet('javaCommon') {
-  baseProperties 'common'          // Inherit from common
-  set jvmProperties: [
-    'jvmPropertyName1' : 'jvmPropertyValue1'
-  ]
-  set properties: [
-    'myPropertyB' : 'valBUpdated'  // Override an inherited property
-  ]
+  baseProperties 'common'          // Inherit from the property set named common
+  set jvmProperties: [
+    'jvmPropertyName1' : 'jvmPropertyValue1'
+  ]
+  set properties: [
+    'myPropertyB' : 'valBUpdated'  // Override an inherited property
+  ]
 }
- 
+ 
 propertySet('hadoopCommon') {
-  baseProperties 'javaCommon'      // Inherit from javaCommon, which inherits from common
-  set jvmProperties: [
-    'jvmPropertyName2' : 'jvmPropertyValue1Updated'
-    'jvmPropertyName2' : 'jvmPropertyValue2'
-  ]
-  set confProperties: [
-    'mapred.foo.bar' : 'foobar'
-  ]
+  baseProperties 'javaCommon'      // Inherit from javaCommon, which inherits from common
+  set jvmProperties: [
+    'jvmPropertyName2' : 'jvmPropertyValue1Updated',
+    'jvmPropertyName2' : 'jvmPropertyValue2'
+  ]
+  set hadoopProperties: [
+    'mapred.foo.bar' : 'foobar'
+  ]
 }
- 
+ 
 hadoop {
-  buildPath "conf/jobs"
-  
-  // This will build the file global.properties containing all the properties of the propertySet 'common'
-  propertyFile('global') {
-    baseProperties 'common'
-    set properties: [
-      'myPropertyA' : 'valAUpdated'         // Override an inherited property
-    ]
-  }
- 
-  workflow('workflow1') {
-    hadoopJavaJob('job1') {
-      baseProperties 'hadoopCommon'         // job1 now inherits all properties from the propertySet 'hadoopCommon'
-      set confProperties: [
-        'mapred.foo.bar' : 'foobarUpdated'  // Override this inherited property
-      }
-    }
-    targets 'job1'
-  }
+  buildPath "azkaban"
+  
+  // This will build the file global.properties containing all the properties of the propertySet 'common'
+  propertyFile('global') {
+    baseProperties 'common'
+    set properties: [
+      'myPropertyA' : 'valAUpdated'         // Override an inherited property
+    ]
+  }
+ 
+  workflow('workflow1') {
+    hadoopJavaJob('job1') {
+      uses 'com.linkedin.foo.HelloHadoopJavaJob'
+      baseProperties 'hadoopCommon'         // job1 now inherits all properties from the propertySet 'hadoopCommon'
+      set hadoopProperties: [
+        'mapred.foo.bar' : 'foobarUpdated'  // Override this inherited property
+      ]
+    }
+    targets 'job1'
+  }
 }
 ```
 
@@ -596,22 +479,24 @@ You can easily declare different types of jobs using the Hadoop DSL. When the Ha
 ###### Job
 The `Job` class is intended as a base class - you will probably never declare a pure `job` in your DSL. However, all job types inherit the methods and properties of the `Job` class.
 ```
+ 
 // Job is the base class for all other job types. You will probably never declare a pure Job
 // in your DSL, but all job types support the following syntax and properties.
 job('jobName') {
-  reads files: [
-    'foo' : '/data/databases/foo',      // Declares that this job reads this HDFS path. Will be used during static checking of the DSL.
-    'bar' : '/data/databases/bar',
-  ]
-  writes files: [
-    'bazz' : '/user/bazz/foobar'        // Declares that this job writes this HDFS path. Will be used during static checking of the DSL.
-  ]
-  set properties: [
-    'propertyName1' : 'propertyValue1'  // Sets propertyName1=propertyValue1 in the job file
-  ]
-  depends 'job1'                        // Sets dependencies=job1 in the job file
+  baseProperties 'common'               // Inherit properties from a Hadoop DSL property set - see property sets for more information
+  reads files: [
+    'foo' : '/data/databases/foo',      // Declares that this job reads this HDFS path. Will be used during static checking of the DSL.
+    'bar' : '/data/databases/bar',
+  ]
+  writes files: [
+    'bazz' : '/user/bazz/foobar'        // Declares that this job writes this HDFS path. Will be used during static checking of the DSL.
+  ]
+  set properties: [
+    'propertyName1' : 'propertyValue1'  // Sets propertyName1=propertyValue1 in the job file
+  ]
+  depends 'job1'                        // Sets dependencies=job1 in the job file
 }
-
+ 
 // About reads and writes: these are optional, but highly recommended methods you can use to declare the HDFS paths your job reads and
 // writes. If you use these, the static checker will verify that if you have a workflow with job A that writes a certain path and job
 // B that reads it, that job B is (directly or transitively) dependent on job A, or it will issue a warning. This is a common (and
@@ -619,7 +504,7 @@ job('jobName') {
 ```
 
 ###### CommandJob
-Extends the `Job` class. Intended as cron-like functionality to run non-Hadoop scripts or Unix commands.
+Extends the `Job` class. Intended as cron-like functionality to run non-Hadoop scripts or Unix commands. To run Hadoop commands, use `HadoopShellJob` instead.
 ```
 def commands = ['echo "hello"', 'echo "This is how one runs a command job"', 'whoami']
 
@@ -658,11 +543,23 @@ hadoopJavaJob('jobName') {                    // Sets type=hadoopJava in the job
 }
 ```
 
+####### HadoopShellJob
+**(Since version 0.7.10)** Extends the `CommandJob` class. `HadoopShellJob` is a Hadoop security enabled "command" job type.
+```
+def commands = ['echo "hello"', 'hadoop fs -ls', 'hadoop fs -cp /user/foo/bar /user/foo/bazz']
+ 
+hadoopShellJob('jobName') {  // Sets type=hadoopShell in the job file
+  uses 'hadoop fs -ls'       // Exactly one of uses or usesCommands is required
+  usesCommands commands      // Exactly one of uses or usesCommands is required
+  // All other Job syntax is supported
+}
+```
+
 ###### HiveJob
 **(Set parameters method since version 0.3.6)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Hive scripts.
 ```
 hiveJob('jobName') {           // Sets type=hive in the job file
-  uses "hello.q"               // Sets hive.script=hello.q in the job file
+  uses 'hello.q'               // Sets hive.script=hello.q in the job file
   set parameters: [
     'param1' : 'val1',         // Sets hivevar.param1=val1 in the job file
     'param2' : 'val2'          // Sets hivevar.param2=val2 in the job file
@@ -706,13 +603,11 @@ noOpJob('jobName') {           // Sets type=noop in the job file
 }
 ```
 
-###### PigJob and PigLiJob
+###### PigJob
 Extends the `HadoopJavaProcessJob` class. The job type for Apache Pig scripts. 
-
-The `li-hadoop-plugin` jar additionally defines the `PigLiJob` type for users at LinkedIn. Within LinkedIn, you should use this type as Azkaban will set your grid jar dependencies correctly when it sees the `pigLi` job type. You should not use this job type outside of LinkedIn.
 ```
-pigLiJob('jobName') {          // Sets type=pigLi in the job file
-  uses 'myScript.pig'          // Required. Sets pig.script=myScript.pig in the job file
+pigJob('jobName') {               // Sets type=pig n the job file
+  uses 'myScript.pig'             // Required. Sets pig.script=myScript.pig in the job file
   reads files: [
     'foo' : '/data/databases/foo' // Declares that this job reads this HDFS path and sets the Pig parameter param.foo=/data/databases/foo in the job file
   ]
@@ -720,42 +615,36 @@ pigLiJob('jobName') {          // Sets type=pigLi in the job file
     'bazz' : '/user/bazz/foobar'  // Declares that this job writes this HDFS path and sets the Pig parameter param.bazz=/user/bazz/foobar in the job file
   ]
   set parameters: [
-    'param1' : 'val1',         // Sets the Pig parameter param.param1=val1 in the job file
-    'param2' : 'val2'          // Sets the Pig parameter param.param2=val2 in the job file
+    'param1' : 'val1',            // Sets the Pig parameter param.param1=val1 in the job file
+    'param2' : 'val2'             // Sets the Pig parameter param.param2=val2 in the job file
   ]
   // All other HadoopJavaProcessJob syntax is supported
 }
-```
+``
 
-### VoldemortBuildPushJob
-Extends the `HadoopJavaJob` class. The job type for Voldemort build-and-push jobs.
+###### SparkJob
+**(Since version 0.6.5)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
 ```
-voldemortBuildPushJob('jobName') {
-  usesStoreName 'test-store'          // Required
-  usesClusterName 'tcp://foo:10103'   // Required
-  usesInputPath '/user/foo/input'     // Required
-  usesOutputPath '/user/foo/output'   // Required
-  usesStoreOwners 'foo@linkedin.com'  // Required
-  usesStoreDesc 'Store for testing'   // Required
-  usesTempDir '/tmp/foo'              // Optional
-  usesRepFactor 2                     // Optional
-  usesCompressValue false             // Optional
-  usesKeySelection 'memberId'         // Optional
-  usesValueSelection 'lastName'       // Optional
-  usesNumChunks(-1)                   // Optional
-  usesChunkSize 1073741824            // Optional
-  usesKeepOutput false                // Optional
-  usesPushHttpTimeoutSeconds 86400    // Optional
-  usesPushNode 0                      // Optional
-  usesBuildStore true                 // Optional
-  usesPushStore true                  // Optional
-  usesFetcherProtocol 'hftp'          // Optional
-  usesFetcherPort '50070'             // Optional
-  usesAvroSerializerVersioned false   // Optional
-  usesAvroData false                  // Optional
-  usesAvroKeyField 'memberId'         // Optional unless isAvroData is true
-  usesAvroValueField 'firstName'      // Optional unless isAvroData is true
-  // All other HadoopJavaJob syntax is supported
+def flags = ['verbose', 'version']              // Set of flags to pass to spark-submit
+def params = ['param1', 'param2', 'param3']     // Ordered list of params to pass to the app jar
+ 
+sparkJob('jobName') {
+  uses 'com.linkedin.hello.HelloSparkJob'       // Required. Sets class=com.linkedin.hello.HelloSparkJob in the job file.
+  executes 'mySparkJob.jar'                     // Required. Sets execution-jar=mySparkJob.jar in the job file.
+  enableFlags flags                             // Sets flag.verbose=true and flag.version=true in the job file. Multiple flags can be passed in this way.
+  appParams params                              // Sets params=param1 param2 param3 in the job file. Usually you would pass input and output file paths.
+  set sparkConfs: [
+   'spark.authenticate': 'true',                // Sets conf.spark.authenticate=true in the job file
+   'key1': 'value1',                            // Other configurations can be passed in similar way
+   'key2': 'value2'
+  ]
+  set properties: [                             // Other spark-submit options can be passed here. They will be written as it is in the job file.
+   'num-executors': '120',                      // Sets num-executor=120 in the job file
+   'executor-memory': '2g',                     // Sets executor-memory=2g in the job file
+   'jars': 'jar1,jar2,jar3'                     // Sets jars=jar1,jar2,jar3 in the job file.
+  ]
+  queue 'default'                               // Sets queue=default in the job file
+  // All other HadoopJavaProcessJob syntax is supported
 }
 ```
 
@@ -778,48 +667,157 @@ kafkaPushJob('jobName') {
 }
 ```
 
-###### Complete PigLiJob Example for Users at LinkedIn
+###### VoldemortBuildPushJob
+Extends the `HadoopJavaJob` class. The job type for Voldemort build-and-push jobs.
+```
+// The property values that appear here are all just examples and not necessarily the values you should use!
+voldemortBuildPushJob('jobName') {
+  usesStoreName 'yourStoreName'                     // Required
+  usesClusterName 'voldemortClusterUrl'             // Required
+  usesInputPath 'hdfsInputPath'                     // Required
+  usesOutputPath 'hdfsOutputPath'                   // Required
+  usesStoreOwners 'yourTeamMembersEmails'           // Required
+  usesStoreDesc 'Short description of your store'   // Required
+  usesRepFactor 2                                   // Optional, but you should ALWAYS set this to 2
+  usesCompressValue true                            // Optional, but you should ALWAYS set this to true
+  usesAvroSerializerVersioned true                  // Optional, but you should ALWAYS set this to true
+  usesAvroData true                                 // Optional, but you should ALWAYS set this to true
+  usesAvroKeyField 'yourKeyField'                   // Required unless isAvroData is false
+  usesAvroValueField 'yourValueField'               // Required unless isAvroData is false
+ 
+  // Legacy fields - DO NOT USE FOR NEW STORES
+  usesKeySelection 'memberId'                       // Optional, legacy config used for JSON stores (now unsupported)
+  usesValueSelection 'lastName'                     // Optional, legacy config used for JSON stores (now unsupported)
+  usesBuildStore true                               // Optional, legacy config used for having one BnP job per destination colo. Now useless as you should always have just one BnP job.
+  usesPushStore true                                // Optional, legacy config used for having one BnP job per destination colo. Now useless as you should always have just one BnP job.
+ 
+  // Do not mess with the configs below unless you are told to by the Voldemort team
+  usesNumChunks(-1)                                 // Optional
+  usesChunkSize 1073741824                          // Optional
+  usesKeepOutput false                              // Optional
+}
+```
+
+###### GobblinJob
+**(Since version 0.7.11)** Extends the `Job` class. The job type to launch Gobblin in Azkaban.
+```
+// Below is for the MySQL -> HDFS use case that you can use preset:
+gobblinJob('jobName') {
+  workDir '/hdfs/directory'  // Optional
+  preset 'mysqlToHdfs'       // Optional
+  set properties: [          // Optional. Add Gobblin parameters along with other Azkaban parameters such as 'user.to.proxy'.
+    'user.to.proxy' : 'jnchang',
+    'source.querybased.schema' : 'database_name',
+    'source.entity' : 'table_name',
+    'source.conn.host' : 'eat1-db1234.corp.linkedin.com',
+    'source.conn.username' : 'user_name',
+    'source.conn.password' : 'ENC(encrypted_password)',
+    'encrypt.key.loc' : '/file/in/hdfs.key',
+    'extract.table.type' : 'snapshot_only',
+    'extract.is.full' : true,
+    'data.publisher.replace.final.dir' : true,
+    'data.publisher.final.dir' : '${gobblin.work_dir}/job-output'
+  ]
+}
+```
+
+###### HdfsToEspressoJob
+**(Since version 0.7.11)** Extends the `Job` class. The job type for loading data from HDFS to Espresso.
+```
+hdfsToEspressoJob('jobName') {
+  qps 1000  // Required. Up to 6,000, consult with DBA to decide the QPS.
+  sourceHdfsPath '/hdfs/directory'              // Required
+  espressoEndpoint 'http://eat1-app1234.stg.linkedin.com:12345' // Required
+  espressoDatabaseName 'espresso_database_name' // Required
+  espressoTableName 'espresso_table_name'       // Required
+  espressoContentType 'APPLICATION_JSON'        // Required
+  espressoKey 'key_column_name'                 // Required
+  espressoSubkeys 'sub_key_column_name1,sub_key_column_name2'   // Optional
+  espressoOperation 'put'                       // Required
+  errorHdfsPath '/hdfs/error/directory'         // Required
+  set properties: [
+    'force.error.overwrite' : true              // Optional. Add other properties defined in go/HdfsToEspresso.
+  ]
+}
+```
+
+###### HdfsToTeradataJob
+**(Since version 0.7.11)** Extends the `Job` class. The job type for loading data from HDFS to Teradata.
+```
+hdfsToTeradataJob('jobName') {
+  hostName 'dw.foo.com'                        // Required
+  userId 'scott'                               // Required
+  credentialName 'com.linkedin.teradata.scott' // Required
+  sourceHdfsPath '/job/data/src'               // Required
+  targetTable 'teradataTable'                  // Required
+  avroSchemaPath '/job/data/src/avro.avsc'
+  avroSchemaInline '{"type":"record", "namespace":"com.example", "name":"FullName", "fields":[{"name":"first","type":"string"},{"name":"last","type":"string"}]}'
+  set hadoopProperties: [
+    'hadoopPropertyName1' : 'hadoopPropertyValue1',
+    'hadoopPropertyName2' : 'hadoopPropertyValue2'
+  ]
+}
+```
+
+###### TeradataToHdfsJob
+**(Since version 0.7.11)** Extends the `Job` class. The job type for loading data from Teradata to HDFS.
+```
+teradataToHdfsJob('jobName') {
+  hostName 'dw.foo.com'                        // Required
+  userId 'scott'                               // Required
+  credentialName 'com.linkedin.teradata.scott' // Required
+  sourceTable 'person'                         // Either sourceTable or sourceQuery is required
+  sourceQuery 'select * from person;'          // Either sourceTable or sourceQuery is required
+  targetHdfsPath '/job/data/test/output'       // Required
+  avroSchemaPath '/job/data/src/avro.avsc'
+  avroSchemaInline '{"type":"record", "namespace":"com.example", "name":"FullName", "fields":[{"name":"first","type":"string"},{"name":"last","type":"string"}]}'
+  set hadoopProperties: [
+    'hadoopPropertyName1' : 'hadoopPropertyValue1',
+    'hadoopPropertyName2' : 'hadoopPropertyValue2'
+  ]
+}
+```
+
+###### Complete Pig Workflow by Example
 Here is a complete example of a workflow declaring a Pig jobs from the Hadoop Starter Kit multiproduct (example Hadoop code internal to LinkedIn).
 ```
-apply plugin: 'li-hadoop'
-
 def memberSummary = '/data/derived/member/summary#LATEST'
 def memberAccount = '/data/databases/MEMBER2/MEMBER_ACCOUNT/#LATEST'
-
+ 
 hadoop {
-  buildPath "conf/jobs"
-
-  workflow('countFlow') {
-    pigLiJob('countByCountry') {                // Sets type=pigLi in the job file
-      uses 'src/main/pig/count_by_country.pig'  // Sets pig.script=src/main/pig/count_by_country.pig in the job file
-      reads files: [
-        'member_summary': memberSummary         // Declares that this job reads this HDFS path and sets the Pig parameter param.member_summary=/data/derived/member/summary#LATEST in the job file
-      ]
-      writes files: [
-        // Declares that this job writes this HDFS path and sets the Pig parameter param.output_path=hadoop-starter-kit/hello-pig-azkaban/count_by_country in the job file
-        'output_path': 'hadoop-starter-kit/hello-pig-azkaban/count_by_country'
-      ]
-      set properties: [
-        'pig.additional.jars': "hello-pig-udf-${project.version}.jar"  // Sets pig.additional.jars=hello-pig-udf-x.y.z.jar in the job file
-      ]
-    }
-
-    pigLiJob('memberEventCount') {
-      uses 'src/main/pig/member_event_count.pig'
-      reads files: [
-        'event_path': '/data/tracking/EndorsementsEndorseEvent'
-      ]
-      writes files: [
-        // Declares that this job writes this HDFS path and sets the Pig parameter param.output_path=hadoop-starter-kit/hello-pig-azkaban/member_event_count in the job file
-        'output_path': 'hadoop-starter-kit/hello-pig-azkaban/member_event_count'
-      ]
-      set parameters: [
-        'num_days': 2  // Sets the Pig parameter param.num_days=2 in the job file
-      ]
-    }
-
-    targets 'countByCountry', 'memberEventCount'
-  }
+  buildPath "azkaban"
+ 
+  workflow('countFlow') {
+    pigJob('countByCountry') {                  // Sets type=pig in the job file
+      uses 'src/main/pig/count_by_country.pig'  // Sets pig.script=src/main/pig/count_by_country.pig in the job file
+      reads files: [
+        'member_summary': memberSummary         // Declares that this job reads this HDFS path and sets the Pig parameter param.member_summary=/data/derived/member/summary#LATEST in the job file
+      ]
+      writes files: [
+        // Declares that this job writes this HDFS path and sets the Pig parameter param.output_path=hadoop-starter-kit/hello-pig-azkaban/count_by_country in the job file
+        'output_path': 'hadoop-starter-kit/hello-pig-azkaban/count_by_country'
+      ]
+      set properties: [
+        'pig.additional.jars': "hello-pig-udf-${project.version}.jar"  // Sets pig.additional.jars=hello-pig-udf-x.y.z.jar in the job file
+      ]
+    }
+ 
+    pigJob('memberEventCount') {
+      uses 'src/main/pig/member_event_count.pig'
+      reads files: [
+        'event_path': '/data/tracking/EndorsementsEndorseEvent'
+      ]
+      writes files: [
+        // Declares that this job writes this HDFS path and sets the Pig parameter param.output_path=hadoop-starter-kit/hello-pig-azkaban/member_event_count in the job file
+        'output_path': 'hadoop-starter-kit/hello-pig-azkaban/member_event_count'
+      ]
+      set parameters: [
+        'num_days': 2  // Sets the Pig parameter param.num_days=2 in the job file
+      ]
+    }
+ 
+    targets 'countByCountry', 'memberEventCount'
+  }
 }
 ```
 
@@ -829,18 +827,22 @@ One of the most powerful features of the Hadoop DSL is the ability to define job
 
 When you clone objects, the DSL gives you a very convenient syntax to override things from the original object with new values. This is an incredibly useful way to define workflows and jobs once in global scope and then quickly build multiple (slightly different) versions of them by cloning them into a `hadoop` block.
 
+Cloning is a quick way to reduce the amount of code you need to create a few similar Hadoop DSL objects. However, if you find yourself spending a lot of time cloning and customizing objects, consider using Hadoop DSL definition sets and Hadoop closures to declare reusable Hadoop DSL code blocks instead.
+
 **(Since version 0.5.3)** You can additionally clone entire namespaces with the `addNamespace` function. This will clone everything under the namespace.
 ```
 // Example of cloning jobs
-
+ 
 // Declare job1 in global scope
 job('job1') {
   set properties: [
     'foo': '1'
   ]
 }
-
-hadoop { 
+ 
+hadoop {
+  buildPath "azkaban"
+  
   workflow('workflow1') {
     addJob('job1', 'job0') {   // Directly clone job1 from global scope into workflow1 and rename it job0
       set properties: [        // When cloning a job, you can use job syntax inside the brackets to easily override anything from the original job
@@ -858,34 +860,36 @@ hadoop {
 You can clone workflows similarly using the `addWorkflow` function. One very helpful pattern is to declare a workflow in global scope, and then clone it as a child workflow into many other workflows. This can help you eliminate a lot of redundant DSL code.
 ```
 // Example of cloning workflows
-
+ 
 // Declare commonWorkflow in global scope
 workflow('commonWorkflow') {
-  job('job1') {
-    ...
-  }
-  targets 'job1'
+  job('job1') {
+    // ...
+  }
+  targets 'job1'
 }
-
+ 
 hadoop {
-  // Directly clone commonWorkflow from global scope into hadoop scope and give it the new name workflow1
-  addWorkflow('commonWorkflow', 'workflow1') {
-  }
-
-  workflow('workflow2') {
-    job('job1') { ... }
-
-    // Directly clone commonWorkflow from global scope as a child workflow of workflow2
-    addWorkflow('commonWorkflow') {
-      flowDepends 'job1'
-    }
-
-    job('job2') {
-      depends 'commonWorkflow'
-    }
-
-    targets 'job2'
-  }
+  buildPath "azkaban"
+  
+  // Directly clone commonWorkflow from global scope into hadoop scope and give it the new name workflow1
+  addWorkflow('commonWorkflow', 'workflow1') {
+  }
+ 
+  workflow('workflow2') {
+    job('job1') { }
+ 
+    // Directly clone commonWorkflow from global scope as a child workflow of workflow2
+    addWorkflow('commonWorkflow') {
+      flowDepends 'job1'
+    }
+ 
+    job('job2') {
+      depends 'commonWorkflow'
+    }
+ 
+    targets 'job2'
+  }
 }
 ```
 
@@ -893,180 +897,538 @@ hadoop {
 **(Since version 0.4.2)** When cloning jobs or workflows, you might want to clear previously declared job dependencies or workflow targets. The DSL supports an easy syntactic way to do so.
 ```
 // Example of clearing job dependencies and workflow targets
-
+ 
 workflow('workflow1') {
-  job('job1') { ... }
-  job('job2') { ... }
-  job('job3') { depends 'job1' }
-  job('job4') { ... }
-  targets 'job4'
+  job('job1') { }
+  job('job2') { }
+  job('job3') { depends 'job1' }
+  job('job4') { }
+  targets 'job4'
 }
-
+ 
 addWorkflow('workflow1', 'workflow2') {
-  lookup('job3') {
-    depends clear: 'true', targetNames: ['job2']  // Clears the previously declared dependency of job3 on job1
-  }
-  targets clear: 'true', targetNames: ['job3']    // Clears the previously declared workflow target job4
+  lookup('job3') {
+    depends clear: 'true', targetNames: ['job2']  // Clears the previously declared dependency of job3 on job1
+  }
+  targets clear: 'true', targetNames: ['job3']    // Clears the previously declared workflow target job4
 }
 ```
 
-###### Using Fully Qualified Names
-Using fully qualified names, you can directly clone jobs and child workflows from one workflow to another. This might be easier than declaring a version of the object in global scope and cloning it onto both workflows. A fully qualified name is a name that starts with a "." character and that has the form `.outerScopeName.innerScopeName1.innerScopeNameN.objectName`.
+###### Using Qualified Names
+Using qualified names, you can directly refer to Hadoop DSL elements declared in any particular scope. This means you can easily clone objects declared in any scope (instead of only being able to clone objects that are declared in global scope). A qualified name is a name that contains a "." character. Qualified names come in two flavors, fully qualified names and locally qualified names.
+
+####### Fully Qualified Names
+A fully qualified name is a name that starts with a "." character and that has the form `.outerScopeName.innerScopeName1.innerScopeNameN.objectName`. Fully qualified name resolution always begins from global scope. From global scope, name resolution will look for a scope named outerScopeName, and then will look for the nested scopes innerScopeName1 through innerScopeNameN, and finally will look in innerScopeNameN for the name objectName.
 ```
 // Declare job1 in global scope
 job('job1') {
-  set properties: [
-    'foo': '1'
-  ]
+  set properties: [
+    'foo': '1'
+  ]
 }
-
-hadoop { 
-  workflow('workflow1') {
-    job('job1') {  // This job1 now "hides" the name job1 from global scope. If you refer to job1 inside workflow1 scope, you will get this job1.
-    }
-    addJob('.job1', 'job2') {  // Directly clone job1 from global scope into workflow1. To get the job1 from global scope, use its fully qualified name ".job1".
-      set properties: [        // When cloning a job, you can use job syntax inside the brackets to easily override anything from the original job
-        'foo': '2',
-        'bar': '1'
-      ]
-    }
-  }
- 
-  addWorkflow('.hadoop.workflow1', 'workflow2') {  // You could have just said 'workflow1' here, since they are in the same scope, but just for an example I'm using workflow1's fully qualified name
-    // See the section below on the lookup function on how to customize the workflow when you clone it using the addWorkflow function
-  }
+ 
+hadoop {
+  buildPath "azkaban"
+  
+  workflow('workflow1') {
+    job('job1') {              // This job1 now "hides" the name job1 from global scope. If you refer to job1 inside workflow1 scope, you will get this job1.
+    }
+    addJob('.job1', 'job2') {  // Directly clone job1 from global scope into workflow1. To get the job1 from global scope, use its fully qualified name ".job1".
+      set properties: [        // When cloning a job, you can use job syntax inside the brackets to easily override anything from the original job
+        'foo': '2',
+        'bar': '1'
+      ]
+    }
+  }
+ 
+  addWorkflow('.hadoop.workflow1', 'workflow2') {  // You could have just said 'workflow1' here, since they are in the same scope, but just for an example we are using workflow1's fully qualified name
+    // See the section on the lookup function on how to customize the workflow when you clone it using the addWorkflow function
+  }
 }
- 
+ 
 // You could also clone things the other way, i.e. from within hadoop scope to global scope
-addJob('.hadoop.workflow2.job1', 'job2') {  // Remember that workflow2 has a job1, because workflow2 was cloned from workflow1, which had a job1
+addJob('.hadoop.workflow2.job1', 'job2') {  // Remember that workflow2 has a job1, because workflow2 was cloned from workflow1, which had a job1
 }
 ```
 
-###### Scope Control Functions
-The DSL exposes two additional functions that can help advanced users fine-tune their jobs and workflows: `lookup` and `global`. In particular, the `lookup` function can help you customize objects that you are cloning.
-
-###### lookup
-The `lookup` function is an extremely helpful function that looks up (returns) a named object. When you use the `lookup` function, you can use DSL syntax to easily alter the returned object. This can be extremely powerful when used together with cloning.
+####### Locally Qualified Names
+All other names that do not begin with a "." are locally qualified names. Locally qualified names have the form `outerScopeName.innerScopeName1.innerScopeNameN.objectName`. Locally qualified name resolution begins from the current scope. Name resolution will look in the current scope for a scope named outerScopeName. If it does not find one, it will search outwards towards global scope until it finds such a scope. Once it finds outerScopeName, name resolution will then will look for the nested scopes innerScopeName1 through innerScopeNameN, and finally will look in innerScopeNameN for the name objectName.
 ```
-pigLiJob('pigLiJob') {
-  uses 'src/main/foo.pig'
+hadoop {
+  buildPath "azkaban"
+  
+  // Declare workflow1 with job1
+  workflow('workflow1') {
+    job('job1') {
+    }
+  }
+  
+  workflow('workflow2') {
+    // ERROR: can't find the locally qualified name job1, since it's in workflow1
+    // addJob('job1') {
+    // }
+    // CORRECT: Use the locally qualified name workflow1.job1 to clone a job into workflow2
+    addJob('workflow1.job1', 'job1') {
+    }
+    // CORRECT: The locally qualified name hadoop.workflow1.job1 would have found the same job
+    addJob('hadoop.workflow1.job1', 'job2') {
+    }
+    // CORRECT: You could have also used the fully-qualified name to refer to the same job
+    addJob('.hadoop.workflow1.job1', 'job3') {
+    }
+  }
 }
- 
+```
+
+###### Using lookup
+The `lookup` function is an extremely helpful function that looks up (returns) a named object. When you use the `lookup` function, you can use DSL syntax to easily alter the returned object. This can be extremely powerful when used together with the cloning as you can clone an object, and then use lookup to customize nested elements of the cloned object. Of course, you can use either fully qualified or locally qualified names with `lookup`.
+```
+pigJob('pigJob') {
+  uses 'src/main/foo.pig'
+}
+ 
 // Once you lookup an object, you can use that object's native DSL syntax to alter it, i.e. the
 // same syntax used in the cloning section.
-lookup('pigLiJob) {
-  uses 'src/main/bar.pig'
+lookup('pigJob') {
+  uses 'src/main/bar.pig'
 }
- 
+ 
 // This is particularly helpful when cloning jobs, workflows and namespaces! Here's an example.
 workflow('workflow1') {
-  pigLiJob('job1') {
-    uses 'src/main/foo.pig'
-    set parameter: [
-      'bazz' : 'barbazz'
-    ]
-  }
+  pigJob('job1') {
+    uses 'src/main/foo.pig'
+    set parameter: [
+      'bazz' : 'barbazz'
+    ]
+  }
 }
- 
+ 
 namespace('namespace1') {
-  workflow('wf1') {
-    job('j1') {
-      set properties: [
-        'foo' : 'bar'
-      ]
-    }
-  }
+  workflow('wf1') {
+    job('j1') {
+      set properties: [
+        'foo' : 'bar'
+      ]
+    }
+  }
 }
- 
+ 
 hadoop {
-  addWorkflow('workflow1') {   // Clone workflow1 into hadoop scope
-    lookup('job1') {           // Now lookup job1 in the cloned workflow and syntactically update its values!
-      uses 'src/main/bar.pig'
-      set parameter: [
-        'bazz' : 'barbazz1'
-      ]
-    }
-  }
- 
-  // When cloning namespaces, you'll often need a series of nested lookups to get
-  // down to the right object you want to update.
-  addNamespace('namespace1') { // Clone namespace1 into hadoop scope
-    lookup('wf1') {
-      lookup('j1') {
-        set properties: [
-          'foo' : 'BAR'
-        ]
-      }
-    }
-  }
-  // OR you could have done a fully-qualified lookup instead:
-  // lookup('.hadoop.namespace1.wf1.job1').setJobProperty('foo', 'BAR')
+  buildPath "azkaban"
+  
+  addWorkflow('workflow1') {   // Clone workflow1 into hadoop scope
+    lookup('job1') {           // Now lookup job1 in the cloned workflow and syntactically update its values!
+      uses 'src/main/bar.pig'
+      set parameter: [
+        'bazz' : 'barbazz1'
+      ]
+    }
+  }
+ 
+  // When cloning namespaces, you'll often need a series of nested lookups to get
+  // down to the right object you want to update.
+  addNamespace('namespace1') { // Clone namespace1 into hadoop scope and do a couple of nested lookups to update j1
+    lookup('wf1') {
+      lookup('j1') {
+        set properties: [
+          'foo' : 'BAR'
+        ]
+      }
+    }
+    // OR you could do a locally-qualified lookup instead:
+    lookup('wf1.j1').setJobProperty('foo', 'BAR')
+  }
+  // OR you could do a fully-qualified lookup instead:
+  lookup('.hadoop.namespace1.wf1.j1').setJobProperty('foo', 'BAR')
 }
 ```
 You can also use `lookup` as an easy entry point for programming with the actual underlying classes and objects in the DSL, since lookup simply returns the underlying object. See the section below on Programming with Classes and Objects for more information.
 ```
-pigLiJob('pigLiJob') {
-  uses 'src/main/foo.pig'
+pigJob('pigJob') {
+  uses 'src/main/foo.pig'
 }
-
-// Lookup the PigLiJob object and set its API script property directly instead of with DSL syntax
-lookup('pigLiJob').uses 'src/main/bar.pig'
- 
+ 
+// Lookup the PigJob object and set its API script property directly instead of with DSL syntax
+lookup('pigJob').uses 'src/main/bar.pig'
+ 
 // Another way you could do this is to set the object to a def and then manipulate that
-def myJob = lookup('pigLiJob')
+def myJob = lookup('pigJob')
 myJob.uses 'src/main/bazz.pig'
 ```
 
-###### global
-**(Deprecated since version 0.5.3 - Use Hadoop DSL `definitionSet` instead)** The `global` method allows you to bind objects into global scope. In particular, any object with a "name" property can be bound into global scope.
-
-It is intended for use when you need to create Hadoop DSL objects directly with the Groovy API. This can be useful as objects you create manually with the API are not automatically bound to any DSL scope - this enables you to add them to the global scope.
-
-The following example is the envisioned use case for `global`. The use of `global` can be dangerous if you use it with an object that is already bound in some scope, as it will additionally be bound to the global scope. This can cause unpredictable behavior with the DSL. If you want to use `global`, please let us know, as we currently consider it to be experimental.
+###### Using lookupRef
+The `lookupRef` method is just like `lookup`, except that it returns a NamedScopeReference object. This reference has fields for the name, entry, qualifiedName and declaringScope of the object. While this method is primarily used internally in the Hadoop DSL, it has one useful feature. Unlike `lookup`, the `lookupRef` method will return null if you `lookupRef` a name that is not bound in scope (`lookup` will throw an exception). This means you can check if a name is bound in scope by checking whether `lookupRef` returns null or not.
 ```
-// Manually create a PigJob with the API
-def job = new com.linkedin.gradle.hadoopdsl.PigJob("job1")
- 
-// This would fail as manually created jobs are not bound in the DSL explicit scope
-// lookup('job1').script = "src/main/pig/count_by_country1.pig"
- 
-// Bind the job in global scope to its name 'job1'
-global job
- 
-// Now the job is bound with the name 'job1' and can be used with all the syntactic DSL methods: lookup, addJob, etc.
-lookup('job1').script = "src/main/pig/count_by_country1.pig"
+hadoop {
+  buildPath "azkaban"
+  
+  pigJob('pigJob') {
+    uses 'src/main/foo.pig'
+  }
+}
+ 
+println lookupRef('hadoop.pigJob').name           // Prints pigJob
+println lookupRef('hadoop.pigJob').entry.script   // Prints src/main/foo.pig
+println lookupRef('hadoop.pigJob').qualifiedName  // Prints hadoop.pigJob
+println lookupRef('hadoop.pigJob').declaringScope.levelName // Prints hadoop
+ 
+// You can use lookupRef to determine if a name is bound in scope
+println lookupRef('foobar')  // null - name is unbound in scope
+// println lookup('foobar')  // Exception!
 ```
-An additional use of the `global` method is to allow you to pass Groovy objects in between Gradle files. Normally, the scope of a Groovy `def` is limited to the Gradle file in which it is declared; however, using `global` you can pass objects between your Gradle scripts, which can be very helpful if you have a large project.
 
-###### Programming with Classes and Objects
+##### Declaring Reusable Hadoop DSL Blocks by Example
+As you use the Hadoop DSL more and more, you will often find yourself in the situation where you would like to declare a Hadoop DSL code block once, but have the logic of the code block or the values it uses depend on some parameters.
+
+While you could use Hadoop DSL cloning or write your own Groovy functions to do something similar, the Hadoop DSL provides a series of language features that help you achieve this in a declarative and consistent fashion. These language features are especially useful in the case where you want to customize your Hadoop DSL workflows and jobs for specific Hadoop grids (for example, a development grid versus a production grid).
+
+###### Definition Sets
+**(Since version 0.5.3)** Hadoop DSL definition sets provide a way to declare a set of definitions that are intended to be thought of as configurable parameters.
+
+Unlike regular Groovy defs, which are limited to the scope of the file in which they are declared, once you have declared a definition set you can refer to it from any subsequent Hadoop DSL code in any file. You can declare unnamed definition sets, in which case the definitions are added to the default definition set (called "default"), or you can declare a named definition set.
+
+The values in a definition set can be retrieved with the `lookupDef` method. You can use `lookupDef` purely to retrieve values that you think of as Hadoop DSL property values, or you can use it directly with Groovy logic that affects how you construct Hadoop DSL elements.
+
+When you use `lookupDef` to retrieve the value of a definition, it will first look for the definition in the current (named) definition set. If the definition is not found, it will then check the default definition set.
+
+Internally, the Hadoop DSL changes the current definition set with the `setDefinitionSet` method, and resets the current definition set to the default definition set by calling `setDefinitionSet` with the name "default". However, instead of calling `setDefinitionSet` directly, we recommend that you declare and evaluate Hadoop closures. The mechanism for evaluating Hadoop closures will use `setDefinitionSet` internally as appropriate.
+
+In your Hadoop closures, you can retrieve the current definition set name by using the `definitionSetName` method. This allows you to have Groovy logic in your closures that is customized for each definition set.
+
+Since definition sets are meta-level constructs (you can use them to affect your Groovy logic), they are not technically named Hadoop DSL elements. Thus, definition sets are not added to Hadoop DSL scopes, and you cannot use them with the `lookup` function. Definition sets always exist in their own plugin-wide scope, regardless of where they are declared.
+```
+ 
+// Add definitions to the default definition set (called "default")
+definitionSet defs: [
+  var1: "val1",
+  var2: "val2"
+]
+ 
+// Create a new named definition set
+definitionSet name: "context1", defs: [
+  var2: 'VAL2',
+  var3: 3
+]
+ 
+// If you redeclare an existing definition set, the existing one is updated. This allows you to extend
+// definition sets across more than one file.
+definitionSet name: "context1", defs: [
+  var4: true
+]
+ 
+// Now you can use the lookupDef method to lookup the values in any Gradle file
+assert(lookupDef("var1") == "val1")  // From the default definition set
+ 
+// Remember - we don't recommend that you use setDefinitionSet directly. Rather, use hadoopClosure
+// to express your logic in a declarative fashion. Calling it here is just to make the example work.
+setDefinitionSet "context1"          // Set the current definition set to be context1
+assert(lookupDef("var1") == "val1")  // var1 is not in the definition set context1, but is in the default set
+assert(lookupDef("var2") == "VAL2")  // var2 is found in the definition set context1
+assert(lookupDef("var3") == 3)       // var3 is found in the definition set context1
+ 
+setDefinitionSet "default"           // Reset the current definition set to be the default set
+assert(lookupDef("var2") == "val2")  // This time we find var2 in the default definition set
+ 
+// One use case of lookupDef is to set configurable property values
+job('job1') {
+  set properties: [
+    'property1': lookupDef('var1')
+  ]
+}
+// Remember - we don't recommend that you use setDefinitionSet directly. Rather, use hadoopClosure
+// to express your logic in a declarative fashion. Calling it here is just to make the example work.
+setDefinitionSet 'context1'
+ 
+// Another is to use lookupDef to affect your actual Groovy logic
+if (lookupDef('var4') == true) {
+  // Do something
+} else {
+  // Do something else
+}
+ 
+// You can use the definitionSetName method to get the name of the current definition set. Often, you
+// will want to encapsulate definitionSet-specific logic within its own namespace to avoid name clashes.
+namespace(definitionSetName()) {
+  if (definitionSetName() == "cluster1") {
+    // cluster1-specific logic
+  }
+  else if (definitionSetName() == "default") {
+    // etc.
+  }
+}
+```
+
+###### Namespaces
+**(Since version 0.5.1)** To prevent name clashes within a scope, you can nest Hadoop DSL elements within a namespace. You can then clone a namespace (including all of its child elements) to a new namespace, and then customize elements within the new namespace using the `lookup` function.
+```
+hadoop {
+  buildPath "azkaban"
+ 
+  namespace('namespace1') {
+    workflow('workflow1') { // Bound in the namespace1 scope with fully qualified name .hadoop.namespace1.workflow1
+      pigJob('pigJob1') {   // Fully qualified name of the job is .hadoop.namepsace1.workflow1.pigJob1
+        uses 'src/main/pig/pigScript1.pig'
+      }
+      targets 'pigJob1'
+    }
+  }
+ 
+  // For convenience, if you declare the same namespace more than once, it will continue
+  // the previous namespace
+  namespace('namespace1') {
+    workflow('workflow2') {
+      pigJob('pigJob2') {
+        uses 'src/main/pig/pigScript2.pig'
+      }
+      targets 'pigJob2'
+    }
+  }
+ 
+  // Clone the entire namespace1 into namespace2 and customize the jobs there
+  addNamespace('namespace1', 'namespace2') {
+    lookup('workflow2') {
+      lookup('pigJob2') {
+        uses 'src/main/pig/PIGSCRIPT2.pig'
+      }
+    }
+  }
+}
+```
+
+###### Hadoop Closures
+**(Since version 0.5.8)** Hadoop closures makes it easy to declare a Hadoop DSL code block once and re-evaluate it against several different definition sets.
+
+The basic idea is that since closures are first-class constructs in Groovy, we can save a reference to each closure and evaluate them once per definition set. To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate each invocation of the closure within its own Hadoop DSL `namespace`.
+
+There are two types of Hadoop closures: anonymous (unnamed) closures and named closures. When you want to evaluate Hadoop closures, you can use `evalHadoopClosures` to evaluate all of your anonymous Hadoop closures against a particular definition set, or you can use `evalHadoopClosure` to evaluate a particular named closure.
+
+Similar to definition sets, Hadoop closures are meta-level constructs that always exist in their own plugin-wide scope, regardless of where they are declared. Although you can use `lookup` inside a Hadoop closure, you cannot `lookup` the closure itself.
+
+####### Declaring and Evaluating Hadoop Closures
+```
+// Add to the default definition set
+definitionSet defs: [
+  jobName : 'DefaultName'
+]
+ 
+// Add a named definition set
+definitionSet name: 'customDefs', defs: [
+  jobName : 'CustomName'
+]
+ 
+// Declare an anonymous Hadoop closure
+hadoopClosure closure: {
+  job("anon${lookupDef('jobName')}") { }
+}
+ 
+// Declare a named Hadoop closure
+hadoopClosure name: 'namedClosure', closure: {
+  job("named${lookupDef('jobName')}") { }
+}
+ 
+// Evaluate all the anonymous Hadoop closures against the default definition set.
+// For this one, you need to add the parentheses, so that Groovy will find the right overload,
+evalHadoopClosures()  // Declares the job anonDefaultName
+  
+// Evaluate all the anonymous Hadoop closures against a named definition set
+evalHadoopClosures defs: 'customDefs'  // Declares the job anonCustomName
+ 
+// Evaluate a named Hadoop closure against the specified definition set
+evalHadoopClosure name: 'namedClosure', defs: 'default'     // Declares the job namedDefaultName
+evalHadoopClosure name: 'namedClosure', defs: 'customDefs'  // Declares the job namedCustomName
+```
+
+####### Support for Contextual Evaluation and Partial Functions
+One of the most useful features of Hadoop closures is that if you evaluate a Hadoop closure from within a scope container such as a `hadoop` block or a `workflow`, the closure will be evaluated in the context of that scope container.
+
+It will be as if the code from the Hadoop closure was declared directly inside of your scope container. Alternatively, instead of nesting the evaluation inside the scope container, you can name a specific object to use as the evaluation context using the `targetName` declaration.
+
+In Groovy terms, the scope container (or evaluation target) will be set as the closure delegate. This means that you can use Hadoop closures to declare partial functions: if your Hadoop closure refers to an undefined property or method, Groovy will look to see if the closure delegate contains the property or method.
+```
+// Add to the default definition set
+definitionSet defs: [
+  jobName : 'DefaultName'
+]
+ 
+// Add a named definition set
+definitionSet name: 'customDefs', defs: [
+  jobName : 'CustomName'
+]
+ 
+// Declare an anonymous Hadoop closure
+hadoopClosure closure: {
+  job("anon${lookupDef('jobName')}") { }
+}
+ 
+// Declare a named Hadoop closure
+hadoopClosure name: 'namedClosure', closure: {
+  job("named${lookupDef('jobName')}") { }
+}
+ 
+workflow('workflow1') {
+  // Evaluations of Hadoop closures will be done in the context of workflow1
+  evalHadoopClosures defs: 'customDefs'  // Declares the job anonCustomName in workflow1
+}
+  
+// Instead of evaluating the closure inside workflow1, we can declare workflow1 as the evaluation target
+evalHadoopClosure name: 'namedClosure', defs: 'customDefs', targetName: 'workflow1'  // Declares the job namedCustomName in workflow1
+ 
+hadoop {
+  // For this one, you need to add the parentheses, so that Groovy will find the right overload
+  evalHadoopClosures()  // Declares the job hadoop.anonDefaultName
+   
+  workflow('workflow1') {
+    evalHadoopClosures defs: 'customDefs'  // Declares the job hadoop.workflow1.anonCustomName
+  }
+ 
+  evalHadoopClosure name: 'namedClosure', defs: 'customDefs', targetName: 'workflow1'  // Declares the job hadoop.workflow1.namedCustomName
+}
+ 
+// You can treat Hadoop closures as partial functions, and evaluate them in the context of another object
+hadoopClosure name: 'partialClosure', closure: {
+  job("partial${lookupDef('jobName')}") {
+    // ...
+  }
+  targets "partial${lookupDef('jobName')}"  // We'll get the undefined targets function from the evaluation context
+}
+ 
+// ERROR: "targets" undefined
+// evalHadoopClosure name: 'partialClosure', defs: 'customDefs'
+ 
+hadoop {
+  buildPath "azkaban"
+  
+  // ERROR: "targets" undefined
+  // evalHadoopClosure name: 'partialClosure', defs: 'customDefs'
+   
+  workflow('workflow2') {
+    // Declares the job hadoop.workflow2.partialCustomName and causes workflow2 to target that job.
+    // When the closure was evaluated, the "targets" function was found on the surrounding workflow.
+    evalHadoopClosure name: 'partialClosure', defs: 'customDefs'
+  }
+}
+```
+
+####### Building Multi-Grid Workflows by Example
+When used together, the combination of definition sets, namespaces and Hadoop closures allow you to easily declare and build grid-specific Hadoop DSL workflows, without having to copy and paste any Hadoop DSL code for each grid. To build multi-grid Hadoop DSL workflows using definition sets, namespaces and Hadoop closures, you should do the following:
+
+* Declare a named definition set for each grid with `definitionSet`. If some of your definitions have default values, you can add them to the default (unnamed) definition set.
+* Use a (named or anonymous) `hadoopClosure` block to declare the Hadoop DSL code you would like re-evaluated for each definition set
+* Within the `hadoopClosure` block, declare a `namespace` (using the current definition set name, which you can get with the `definitionSetName` method) so that each time the closure is re-evaluated, generated Hadoop DSL elements will have unique fully qualified names
+* Inside the `hadoop` block, invoke `evalHadoopClosures` (for anonymous closures) or `evalHadoopClosure` (for named closures) to evaluate your closures against the definition sets you declared (or the default definition set)
+
+One of the advantages of Hadoop DSL namespaces is that the compiled Hadoop DSL output for each `namespace` is written to its own subdirectory (based on the `namespace` name). When you build zip artifacts for each grid in a multi-grid build, this makes it easy to use Gradle `CopySpec` declarations that pick out the correct subdirectories for each particular grid.
+```
+// Example of using Hadoop closures for multi-grid builds. First, declare definition sets for each grid.
+definitionSet name: 'nertz', defs: [
+  var1 : 'val1_nertz',
+  var2 : true
+]
+  
+definitionSet name: 'war', defs: [
+  var1 : 'val1_war',
+  var2 : false
+]
+  
+// Now declare hadoopClosure blocks for each set of Hadoop DSL code blocks you want re-evaluated per grid.
+// The hadoopClosure block is just like a regular hadoop block except that its evaluation is deferred.
+hadoopClosure closure: {
+  // You should usually encapsulate Hadoop DSL code in a hadoopClosure within
+  // within a namespace so that the fully-qualified element names will be unique.
+  namespace(definitionSetName()) {  // Returns the current definition set name!
+    workflow('workflow1') {
+      pigJob('pigJob1') {
+        uses 'src/main/pig/pigScript.pig'
+      }
+      // Another use case is to customize runtime logic per definition set
+      if (lookupDef('var2')) {
+        noOpJob('noOpJob1') {
+          depends 'pigJob1'
+        }
+        targets 'noOpJob1'
+      }
+      else {
+        targets 'pigJob1'
+      }
+    }
+  }
+}
+  
+// Then have a regular hadoop block. You can have regular Hadoop DSL code in it like normal, except
+// that it is evaluated immediately (like normal) instead of the deferred evaluation you get with
+// hadoopClosure blocks. You might want to leave some of your code in a regular hadoop block; it's
+// up to you!
+hadoop {
+  buildPath "azkaban"
+  cleanPath false
+ 
+  // Evaluate your anonymous Hadoop closures against your named definition sets
+  evalHadoopClosures defs: 'nertz'
+  evalHadoopClosures defs: 'war'
+}
+```
+
+##### Applying Hadoop DSL User Profiles by Example
+**(Since version 0.6.10)** Hadoop DSL profiles are simply Gradle scripts in which users apply their own definition set overrides. Users often want to override definition set parameters like HDFS input paths, home directory paths, job configuration values, etc.
+
+The Hadoop DSL provides the `applyProfile` helper function, which simply applies the given Gradle script if it exists, and ignores it otherwise. We recommend that you store user profile scripts in a particular directory and that you keep them in source control. Then you can easily apply user profile scripts as shown in the example below.
+```
+// In your regular Hadoop DSL scripts you specify definition sets
+definitionSet defs: [
+  'hdfsHomePath' : '/jobs/projectResults',
+  'notify.email' : 'teamEmail@linkedin.com'
+]
+ 
+// Now use the applyProfile to apply each user's profile script, if it exists
+applyProfile from: "${project.projectDir}/src/main/profiles/${System.properties['user.name']}.gradle"
+ 
+// Now in the file src/main/profiles/userName.gradle each user keeps their own definitionSet overrides.
+// We recommend that you keep profile scripts in source control so people only need to create them once.
+definitionSet defs: [
+  'hdfsHomePath' : '/user/joe_smith/projectResults',
+  'notify.email' : 'joe_email@linkedin.com'
+]
+```
+
+##### Programming with Classes and Objects by Example
 The DSL is defined by classes and objects, just like anything else in Groovy. It's possible to ignore the DSL syntax and write your workflows and jobs using the API with straight Groovy code.
 
 Additionally, you can save a reference to your object as a Groovy `def` or use `lookup` to get a reference to the objects you have declared, and then manipulate them with the API.
 
-The best way to understand the API is to read the GroovyDoc. See the section on GroovyDoc for more information.
+The best way to understand the API is to check the Hadoop DSL source code. See the section on the Hadoop DSL source code for more information.
 ```
-// Example is with version 0.3.6
-
-// Manually create a PigJob with the API
-def job1 = new com.linkedin.gradle.hadoopdsl.job.PigJob("job1")
+// Add the Hadoop Plugin classes to the buildscript so we can use the API
+buildscript {
+  repositories {
+    jcenter()
+  }
+  dependencies {
+    classpath "com.linkedin.hadoop-plugin:hadoop-plugin:0.8.6"
+  }
+}
+ 
+apply plugin: "com.linkedin.gradle.hadoop.HadoopPlugin"
+ 
+// Use the DSL to create a PigJob and then use the API to update it
+def job1 = pigJob('job1') { }
 job1.uses("src/main/pig/count_by_country.pig")
 job1.setParameter("member_summary", "/data/derived/member/summary#LATEST")
 job1.setParameter("output", "count_by_country.dat")
-
-// Manually create a Properties object with the API
-def propertyFile1 = new com.linkedin.gradle.hadoopdsl.Properties("properties1")
+ 
+// Use the DSL to create a Property File and then use the API to update it
+def propertyFile1 = propertyFile('properties1') { }
 propertyFile1.setJvmProperty("jvmProperty1", "jvm1")
 propertyFile1.setJobProperty("myPropertyA", "valA")
 propertyFile1.setJobProperty("myPropertyB", "valB")
-
-// Manually create a Workflow with the API and add the job and properties object to it
-def workflow1 = new com.linkedin.gradle.hadoopdsl.Workflow('classes1Workflow1', project)
+ 
+// Use the DSL to create a workflow and then use the API to add the pigJob and propertyFile to it
+def workflow1 = workflow('classes1Workflow1') { }
 workflow1.jobs.add(job1)
 workflow1.properties.add(propertyFile1)
 workflow1.targets 'job1'
-
+ 
 // Add the workflow to the HadoopDslExtension so it will be built
-hadoop.buildPath "jobs"
+hadoop.buildPath "azkaban"
 hadoop.cleanPath false
 hadoop.workflows.add(workflow1)
 ```
