@@ -1413,13 +1413,15 @@ The best way to understand the API is to check the Hadoop DSL source code at htt
 // Add the Hadoop Plugin classes to the buildscript so we can use the API
 buildscript {
   repositories {
-    jcenter()
+    maven {
+      url "https://plugins.gradle.org/m2/"
+    }
   }
   dependencies {
-    classpath "com.linkedin.hadoop-plugin:hadoop-plugin:0.8.6"
+    classpath "gradle.plugin.com.linkedin.hadoop-plugin:hadoop-plugin:0.8.6"
   }
 }
- 
+
 apply plugin: "com.linkedin.gradle.hadoop.HadoopPlugin"
  
 // Use the DSL to create a PigJob and then use the API to update it
