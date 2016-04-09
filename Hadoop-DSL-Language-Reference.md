@@ -89,7 +89,9 @@ Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted b
 If you need to know exactly how something works, you can check the Hadoop DSL source code. You can check the source code on GitHub at https://github.com/linkedin/linkedin-gradle-plugin-for-apache-hadoop/tree/master/hadoop-plugin/src/main/groovy/com/linkedin/gradle/hadoopdsl.
 
 ##### Hadoop DSL GroovyDoc and Sources Jars
-The Hadoop Plugin includes a complete set of GroovyDoc and sources jars for all the classes in the Hadoop Plugin, including the the Hadoop DSL classes. These jars are published to Bintray at https://bintray.com/convexquad/maven/linkedin-gradle-plugin-for-apache-hadoop/view#files/com/linkedin/hadoop-plugin/hadoop-plugin. Once you download the jar you want, explode it using "jar xvf <jarFile>" to get the actual GroovyDoc or sources.
+The Hadoop Plugin includes a complete set of GroovyDoc and sources jars for all the classes in the Hadoop Plugin, including the the Hadoop DSL classes.
+
+These jars are published to Bintray at https://bintray.com/convexquad/maven/linkedin-gradle-plugin-for-apache-hadoop/view#files/com/linkedin/hadoop-plugin/hadoop-plugin. Once you download the jar you want, explode it using "jar xvf <jarFile>" to get the actual GroovyDoc or sources.
 
 ##### Learning the Hadoop DSL By Example
 ###### Declarative Workflows, Jobs and Their Dependencies
@@ -353,7 +355,7 @@ workflow('workflowName') {
 ###### Workflow Functions - Child Workflows
 **(Since version 0.4.1)** You can declare workflows inside of workflows and declare dependencies between the parent and child workflows. This may allow you to express your overall workflows in a more natural and readable fashion.
 
-Another way this can be useful is to declare a workflow once in global scope, then use the clone function to add it as a child workflow to many other workflows, overriding some of the properties of the new child workflow each time. For more information about this, see the section on cloning here.
+Another way this can be useful is to declare a workflow once in global scope, then use cloning to add it as a child workflow to many other workflows, overriding some of the properties of the new child workflow each time. For more information about this, see the section on cloning jobs and workflows.
 
 For Azkaban, the Hadoop DSL will build job files for child workflows in subfolders of the folder in which the parent flow is built. We made the design decision that the child workflows do not actually produce Azkaban "embedded" flow types. Rather, when you examine the parent workflow in Azkaban, the entire flow (including the child workflows) will appear in Azkaban as one seamless flow (although you will see obvious places in the flow where the child workflows begin and end).
 ``` 
@@ -417,7 +419,7 @@ hadoop {
 ###### Property Sets
 **(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that they can inherit from other property sets; then jobs and property files can inherit from a property set. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
 
-Property sets are in-memory abstractions only; to actually write properties to disk, declare a `propertyFile` or job that inherits from your property set and build that instead.
+Property sets are in-memory abstractions only. To actually write properties to disk, declare a `propertyFile` or job that inherits from your property set and build that instead.
 
 You can use `set properties`, `set jvmProperties`, and either `set confProperties` or `set hadoopProperties` with property sets. The last two both set Hadoop job configuration properties and are synonymous.
 ```
@@ -824,7 +826,7 @@ One of the most powerful features of the Hadoop DSL is the ability to define job
 
 When you clone objects, the DSL gives you a very convenient syntax to override things from the original object with new values. This is an incredibly useful way to define workflows and jobs once in global scope and then quickly build multiple (slightly different) versions of them by cloning them into a `hadoop` block.
 
-Cloning is a quick way to reduce the amount of code you need to create a few similar Hadoop DSL objects. However, if you find yourself spending a lot of time cloning and customizing objects, consider using Hadoop DSL definition sets and Hadoop closures to declare reusable Hadoop DSL code blocks instead.
+Cloning is a quick way to reduce the amount of code you need to create a few similar Hadoop DSL objects. However, if you find yourself spending a lot of time cloning and customizing objects, consider using the Hadoop DSL `definitionSet` and `hadoopClosure` language features to declare reusable Hadoop DSL code blocks instead.
 
 **(Since version 0.5.3)** You can additionally clone entire namespaces with the `addNamespace` function. This will clone everything under the namespace.
 ```
@@ -914,7 +916,7 @@ addWorkflow('workflow1', 'workflow2') {
 ###### Using Qualified Names
 Using qualified names, you can directly refer to Hadoop DSL elements declared in any particular scope. This means you can easily clone objects declared in any scope (instead of only being able to clone objects that are declared in global scope). A qualified name is a name that contains a "." character. Qualified names come in two flavors, fully qualified names and locally qualified names.
 
-####### Fully Qualified Names
+###### Fully Qualified Names
 A fully qualified name is a name that starts with a "." character and that has the form `.outerScopeName.innerScopeName1.innerScopeNameN.objectName`. Fully qualified name resolution always begins from global scope. From global scope, name resolution will look for a scope named outerScopeName, and then will look for the nested scopes innerScopeName1 through innerScopeNameN, and finally will look in innerScopeNameN for the name objectName.
 ```
 // Declare job1 in global scope
@@ -948,7 +950,7 @@ addJob('.hadoop.workflow2.job1', 'job2') {  // Remember that workflow2 has a jo
 }
 ```
 
-####### Locally Qualified Names
+###### Locally Qualified Names
 All other names that do not begin with a "." are locally qualified names. Locally qualified names have the form `outerScopeName.innerScopeName1.innerScopeNameN.objectName`. Locally qualified name resolution begins from the current scope. Name resolution will look in the current scope for a scope named outerScopeName. If it does not find one, it will search outwards towards global scope until it finds such a scope. Once it finds outerScopeName, name resolution will then will look for the nested scopes innerScopeName1 through innerScopeNameN, and finally will look in innerScopeNameN for the name objectName.
 ```
 hadoop {
@@ -978,7 +980,7 @@ hadoop {
 ```
 
 ###### Using lookup
-The `lookup` function is an extremely helpful function that looks up (returns) a named object. When you use the `lookup` function, you can use DSL syntax to easily alter the returned object. This can be extremely powerful when used together with the cloning as you can clone an object, and then use lookup to customize nested elements of the cloned object. Of course, you can use either fully qualified or locally qualified names with `lookup`.
+The `lookup` function is an extremely helpful function that looks up (returns) a named object. When you use the `lookup` function, you can use DSL syntax to easily alter the returned object. This can be extremely powerful when used together with the cloning as you can clone an object, and then use lookup to customize nested elements of the cloned object. You can use either fully qualified or locally qualified names with `lookup`.
 ```
 pigJob('pigJob') {
   uses 'src/main/foo.pig'
@@ -1088,7 +1090,7 @@ The values in a definition set can be retrieved with the `lookupDef` method. You
 
 When you use `lookupDef` to retrieve the value of a definition, it will first look for the definition in the current (named) definition set. If the definition is not found, it will then check the default definition set.
 
-Internally, the Hadoop DSL changes the current definition set with the `setDefinitionSet` method, and resets the current definition set to the default definition set by calling `setDefinitionSet` with the name "default". However, instead of calling `setDefinitionSet` directly, we recommend that you declare and evaluate Hadoop closures. The mechanism for evaluating Hadoop closures will use `setDefinitionSet` internally as appropriate.
+Internally, the Hadoop DSL changes the current definition set with the `setDefinitionSet` method, and resets the current definition set to the default definition set by calling `setDefinitionSet` with the name "default". However, instead of calling `setDefinitionSet` directly, we recommend that you declare and evaluate `hadoopClosure` blocks. The mechanism for evaluating Hadoop closures will use `setDefinitionSet` internally as appropriate.
 
 In your Hadoop closures, you can retrieve the current definition set name by using the `definitionSetName` method. This allows you to have Groovy logic in your closures that is customized for each definition set.
 
@@ -1197,11 +1199,12 @@ hadoop {
 
 The basic idea is that since closures are first-class constructs in Groovy, we can save a reference to each closure and evaluate them once per definition set. To make sure the results of applying the closure more than once don't cause name clashes, you generally want to encapsulate each invocation of the closure within its own Hadoop DSL `namespace`.
 
-There are two types of Hadoop closures: anonymous (unnamed) closures and named closures. When you want to evaluate Hadoop closures, you can use `evalHadoopClosures` to evaluate all of your anonymous Hadoop closures against a particular definition set, or you can use `evalHadoopClosure` to evaluate a particular named closure.
+There are two types of Hadoop closures: anonymous (unnamed) closures and named closures. When you want to evaluate Hadoop closures, use `evalHadoopClosures` to evaluate all of your anonymous Hadoop closures against a particular definition set, or use `evalHadoopClosure` to evaluate a particular named closure.
 
 Similar to definition sets, Hadoop closures are meta-level constructs that always exist in their own plugin-wide scope, regardless of where they are declared. Although you can use `lookup` inside a Hadoop closure, you cannot `lookup` the closure itself.
 
-####### Declaring and Evaluating Hadoop Closures
+###### Declaring and Evaluating Hadoop Closures
+In this first example, we'll demonstrate some of the basic ways you can declare and evaluate Hadoop closures.
 ```
 // Add to the default definition set
 definitionSet defs: [
@@ -1235,7 +1238,7 @@ evalHadoopClosure name: 'namedClosure', defs: 'default'     // Declares the 
 evalHadoopClosure name: 'namedClosure', defs: 'customDefs'  // Declares the job namedCustomName
 ```
 
-####### Support for Contextual Evaluation and Partial Functions
+###### Support for Contextual Evaluation and Partial Functions
 One of the most useful features of Hadoop closures is that if you evaluate a Hadoop closure from within a scope container such as a `hadoop` block or a `workflow`, the closure will be evaluated in the context of that scope container.
 
 It will be as if the code from the Hadoop closure was declared directly inside of your scope container. Alternatively, instead of nesting the evaluation inside the scope container, you can name a specific object to use as the evaluation context using the `targetName` declaration.
@@ -1306,7 +1309,7 @@ hadoop {
 }
 ```
 
-####### Building Multi-Grid Workflows by Example
+###### Building Multi-Grid Workflows by Example
 When used together, the combination of definition sets, namespaces and Hadoop closures allow you to easily declare and build grid-specific Hadoop DSL workflows, without having to copy and paste any Hadoop DSL code for each grid. To build multi-grid Hadoop DSL workflows using definition sets, namespaces and Hadoop closures, you should do the following:
 
 * Declare a named definition set for each grid with `definitionSet`. If some of your definitions have default values, you can add them to the default (unnamed) definition set.
@@ -1392,7 +1395,7 @@ The DSL is defined by classes and objects, just like anything else in Groovy. It
 
 Additionally, you can save a reference to your object as a Groovy `def` or use `lookup` to get a reference to the objects you have declared, and then manipulate them with the API.
 
-The best way to understand the API is to check the Hadoop DSL source code. See the section on the Hadoop DSL source code for more information.
+The best way to understand the API is to check the Hadoop DSL source code at https://github.com/linkedin/linkedin-gradle-plugin-for-apache-hadoop/tree/master/hadoop-plugin/src/main/groovy/com/linkedin/gradle/hadoopdsl.
 ```
 // Add the Hadoop Plugin classes to the buildscript so we can use the API
 buildscript {
@@ -1431,4 +1434,4 @@ hadoop.workflows.add(workflow1)
 ```
 
 ##### Hadoop DSL Language Reference FAQ
-[Hadoop DSL Language Reference FAQ](./Hadoop-DSL-Language-FAQ)
+Check the FAQ for questions at [Hadoop DSL Language Reference FAQ](./Hadoop-DSL-Language-FAQ).
