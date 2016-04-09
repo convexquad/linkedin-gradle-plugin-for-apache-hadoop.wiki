@@ -543,7 +543,7 @@ hadoopJavaJob('jobName') {                    // Sets type=hadoopJava in the job
 }
 ```
 
-####### HadoopShellJob
+###### HadoopShellJob
 **(Since version 0.7.10)** Extends the `CommandJob` class. `HadoopShellJob` is a Hadoop security enabled "command" job type.
 ```
 def commands = ['echo "hello"', 'hadoop fs -ls', 'hadoop fs -cp /user/foo/bar /user/foo/bazz']
