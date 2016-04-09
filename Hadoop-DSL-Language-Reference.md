@@ -65,9 +65,9 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 |---------|-------------|
 | **0.8.x** | **(Recommended) 0.8.x series includes latest minor improvements and fixes** |
 | 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
-| 0.7.10 | New HadoopShell job type |
-| 0.6.10 | Added applyProfile method. Last recommended version in the 0.6.x series. |
-| 0.6.5 | Support for Apache Spark job type |
+| 0.7.10 | New `HadoopShellJob` job type |
+| 0.6.10 | Added `applyProfile` method. Last recommended version in the 0.6.x series. |
+| 0.6.5 | Support for `SparkJob` job type for Apache Spark |
 | 0.5.17 | Hadoop Plugin zip extension and `azkabanUpload` task work correctly with `hadoopClosure`. Last recommended version in the 0.5.x series. |
 | 0.5.15 | The `nameNode` property on `KafkaPushJob` is not required again. |
 | 0.5.8 | Support for `hadoopClosure` |
