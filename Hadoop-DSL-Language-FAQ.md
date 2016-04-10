@@ -7,6 +7,10 @@
   * [If I have my code split into more than one file, can I define something in one file and then refer to it in another?](#if-i-have-my-code-split-into-more-than-one-file-can-i-define-something-in-one-file-and-then-refer-to-it-in-another)
   * [How can I escape strings in the Hadoop DSL?](#how-can-i-escape-strings-in-the-hadoop-dsl)
   * [I can't seem to define jobs in a Groovy each closure. What's wrong?](#i-cant-seem-to-define-jobs-in-a-groovy-each-closure-whats-wrong)
+  * [Is there a way to determine if a name is bound in scope?](#is-there-a-way-to-determine-if-a-name-is-bound-in-scope)
+  * [How can I programmatically add properties to all the jobs in a workflow?](#how-can-i-programmatically-add-properties-to-all-the-jobs-in-a-workflow)
+  * [How can I make a job or workflow conditionally depend on several other jobs that I need to check in a loop?](#how-can-i-make-a-job-or-workflow-conditionally-depend-on-several-other-jobs-that-i-need-to-check-in-a-loop)
+  * [How can I add things to Hadoop Distributed Cache? Can I use this to specify the jars my Hadoop Java Job needs?](#how-can-i-add-things-to-hadoop-distributed-cache-can-i-use-this-to-specify-the-jars-my-hadoop-java-job-needs)
 
 #### Hadoop DSL Language FAQ
 
@@ -28,7 +32,7 @@ hadoopJavaJob('jobName') {                     // Or another subtype of HadoopJa
 Using `set confProperties` causes properties to be written to your Azkaban job file that are prefixed with `hadoop-inject`. Azkaban will automatically inject any properties it sees that are prefixed with `hadoop-inject` into the Hadoop Job configuration object.
 
 ##### How can I affect the JVM properties of my Azkaban job?
-**(Since version 0.3.6)** For any subclass of the `JavaProcessJob` class, you can set the classpath, JVM properties, -Xms and -Xmx of the client JVM started by Azkaban to run the job:
+**(Since version 0.3.6)** For any subclass of the `JavaProcessJob` class, you can set the classpath, JVM properties, `-Xms` and `-Xmx` of the client JVM started by Azkaban to run the job:
 ```
 javaProcessJob('jobName') {
   uses 'com.linkedin.foo.HelloJavaProcessJob'  // Required. Sets java.class=com.linkedin.foo.HelloJavaProcessJob in the job file
@@ -129,7 +133,7 @@ noOpJob('test') {
 
 ##### I can't seem to define jobs in a Groovy each closure. What's wrong?
 
-Tyler E. at LinkedIn noticed that he could not define jobs in a Groovy each closure. The following example failed:
+Tyler E. at LinkedIn noticed that he could not define jobs in a Groovy `each` closure. The following example failed:
 ```
 hadoop {
   buildPath "azkaban"
@@ -145,7 +149,9 @@ hadoop {
 }
 // Fails with WorkflowJobChecker ERROR: Workflow foo declares that it targets b, but this target does not exist in the workflow.
 ```
-The problem is that with Gradle, there's a funny interaction with closures (the use of "each" results in the application of a closure). The delegate of the closure resolves to the top-level Hadoop DSL scope instead of the workflow scope. To solve this problem (and get the jobs to be in the scope of the workflow in which they are declared), use a regular loop instead of an each closure.
+The problem is that with Gradle, there's a funny interaction with closures (the use of `each` results in the application of a closure). The delegate of the closure resolves to the top-level Hadoop DSL scope instead of the workflow scope. To solve this problem (and get the jobs to be in the scope of the workflow in which they are declared), use a regular loop instead of an `each` closure.
+
+For more gotcha issues like this, see [Gradle and Groovy Problems](./Hadoop-DSL-Language-Reference#gradle-and-groovy-problems) in the language reference.
 ```
 hadoop {
   buildPath "azkaban"

@@ -1,5 +1,4 @@
 #### Table of Contents
-* [Table of Contents](#table-of-contents)
 * [Hadoop DSL Language Reference](#hadoop-dsl-language-reference)
   * [What the Hadoop DSL is Not](#what-the-hadoop-dsl-is-not)
   * [Version Updates](#version-updates)
