@@ -59,35 +59,36 @@ Yes and no. Unfortunately, Groovy `def` variables (e.g. `def foo = "bar"`) are l
 
 For the Hadoop DSL, we have our own explicit name resolution, so you interchangeably refer to named Hadoop DSL elements (such as jobs and workflows) across files.
 
-Any named elements you declare in a particular scope, you can then use in that scope, even in a different file. Since the names are resolved at build time (see the section above on scope), you can even refer to job or workflow that you haven't defined yet (but define later, perhaps even in another file). Here's a quick example:
+Any named elements you declare in a particular scope, you can then use in that scope, even in a different file. Since the names are resolved at build time (see the section in the language reference on [Variables, Names and Scope](./Hadoop-DSL-Language-Reference#variables-names-and-scope)), you can even refer to job or workflow that you haven't defined yet (but define later, perhaps even in another file). Here's a quick example:
 ```
 // In the file workflow1.gradle
 hadoopJavaJob('cacheLibraries') {
-  // 'cacheLibraries' now bound in Hadoop DSL global scope
-  uses 'com.linkedin.drama.mapred.CacheLibraryJob'
+  // 'cacheLibraries' now bound in Hadoop DSL global scope
+  uses 'com.linkedin.drama.mapred.CacheLibraryJob'
 }
- 
+ 
 hadoop {
-  buildPath "azkaban/conf/jobs"
-  workflow('countByCountryFlow') {
-    // Workflow 'countByCountryFlow' now bound in hadoop scope
-    hadoopJavaJob('countByCountry') {
-      uses 'com.linkedin.hello.mapreduce.CountByCountryJob'
-      // Job 'countByCountry' now bound in the workflow scope for countByCountryFlow
-    }
-    targets 'countByCountry'
-  }
+  buildPath "azkaban"
+  
+  workflow('countByCountryFlow') {
+    // Workflow 'countByCountryFlow' now bound in hadoop scope
+    hadoopJavaJob('countByCountry') {
+      uses 'com.linkedin.hello.mapreduce.CountByCountryJob'
+      // Job 'countByCountry' now bound in the workflow scope for countByCountryFlow
+    }
+    targets 'countByCountry'
+  }
 }
- 
+ 
 // In the file workflow2.gradle
 hadoop {
-  workflow('anotherExampleFlow') {
-    addJob('cacheLibraries') {         // Lookup 'cacheLibraries' in Hadoop DSL global scope works even across files
-    }
-    addJob('.hadoop.countByCountryFlow.countByCountry') {  // Do a fully-qualified lookup and clone of the countByCountry job from workflow1.gradle
-    }
-    targets 'countByCountry'
-  }
+  workflow('anotherExampleFlow') {
+    addJob('cacheLibraries') {         // Lookup 'cacheLibraries' in Hadoop DSL global scope works even across files
+    }
+    addJob('.hadoop.countByCountryFlow.countByCountry') {  // Do a fully-qualified lookup and clone of the countByCountry job from workflow1.gradle
+    }
+    targets 'countByCountry'
+  }
 }
 ```
 
@@ -120,36 +121,95 @@ noOpJob('test') {
 }
  
 // This results in the following output in the compiled Azkaban job file:
-test1=line1\nline2
-test2="mySchema": "foo": [ "bar": "bazz"]
-test3="\"mySchema\": \"foo\": [ \"bar\": \"bazz\"]"
-test4="{\n      \"type\" : \"record\",\n      \"name\" : \"member_summary\",\n      \"namespace\" : \"com.linkedin.data.derived\",\n      \"fields\" : [ {\n        \"name\" : \"memberId\",\n        \"type\" : [ \"null\", \"long\" ]\n      } ]\n    }"
+// test1=line1\nline2
+// test2="mySchema": "foo": [ "bar": "bazz"]
+// test3="\"mySchema\": \"foo\": [ \"bar\": \"bazz\"]"
+// test4="{\n      \"type\" : \"record\",\n      \"name\" : \"member_summary\",\n      \"namespace\" : \"com.linkedin.data.derived\",\n      \"fields\" : [ {\n        \"name\" : \"memberId\",\n        \"type\" : [ \"null\", \"long\" ]\n      } ]\n    }"
 ```
 
 ##### I can't seem to define jobs in a Groovy each closure. What's wrong?
 
 Tyler E. at LinkedIn noticed that he could not define jobs in a Groovy each closure. The following example failed:
 ```
-workflow('foo') {
-  ['a': 1].each {
-    hadoopJavaJob('b') {
-      uses 'reminder.metrics.AvroMetricToAMFJob'
+hadoop {
+  buildPath "azkaban"
+  
+  workflow('foo') {
+    ['a': 1].each {
+      hadoopJavaJob('b') {
+        uses 'reminder.metrics.AvroMetricToAMFJob'
+      }
+      targets 'b'
     }
-    targets 'b'
   }
 }
-  
-// fails with WorkflowJobChecker ERROR: Workflow foo declares that it targets b, but this target does not exist in the workflow.
+// Fails with WorkflowJobChecker ERROR: Workflow foo declares that it targets b, but this target does not exist in the workflow.
 ```
 The problem is that with Gradle, there's a funny interaction with closures (the use of "each" results in the application of a closure). The delegate of the closure resolves to the top-level Hadoop DSL scope instead of the workflow scope. To solve this problem (and get the jobs to be in the scope of the workflow in which they are declared), use a regular loop instead of an each closure.
 ```
-workflow('foo') {
-  def m = ['a': 1]
-  for (entry in m) {
-    hadoopJavaJob('b') {
-      uses 'reminder.metrics.AvroMetricToAMFJob'
-    }
-  }
-  targets 'b'
+hadoop {
+  buildPath "azkaban"
+  
+  workflow('foo') {
+    def m = ['a': 1]
+    for (entry in m) {
+      hadoopJavaJob('b') {
+        uses 'reminder.metrics.AvroMetricToAMFJob'
+      }
+    }
+    targets 'b'
+  }
 }
 ```
+
+##### Is there a way to determine if a name is bound in scope?
+See the section on using `lookupRef` at [Using lookupRef](./Hadoop-DSL-Language-Reference#using-lookupref).
+
+##### How can I programmatically add properties to all the jobs in a workflow?
+First, see if you can solve your problem by declaring a `propertySet` and declaring `baseProperties` for your jobs. See the section on [Property Sets](./Hadoop-DSL-Language-Reference#property-sets) for more information. If this doesn't solve your problem, you can loop through the jobs programmatically and update them.
+```
+workflow('w1') {
+  // Declares a bunch of jobs
+  job('job1') { }
+  job('job2') { }
+}
+ 
+for (job in lookup('w1').jobs) {
+  job.setJobProperty("foo", "bar");
+}
+```
+
+##### How can I make a job or workflow conditionally depend on several other jobs that I need to check in a loop?
+Sometimes you want declare a job, and then depending on your Hadoop DSL logic, declare that your job depends on a series of other jobs.
+```
+def someCondition = true
+def someOtherCondition = true
+  
+workflow('workflow1') {
+  // Declare jobs 1 through N
+  job('job1') { }
+  job('job2') { }
+  
+  // Declare the finalJob, which might depend on some subset of jobs 1 through N depending on some condition
+  job('finalJob') {
+    // Remember, use regular for loops, not Groovy each closure loops
+    for (int i = 1; i <= 2; i++) {
+      if (someCondition) {
+        depends "job${i}"  // That was easy!
+      }
+    }
+  }
+  
+  // Let's do the same for the workflow targets
+  for (int i = 1; i <= 2; i++) {
+    if (someOtherCondition) {
+      targets "job${i}"    // Also easy!
+    }
+  }
+}
+```
+
+##### How can I add things to Hadoop Distributed Cache? Can I use this to specify the jars my Hadoop Java Job needs?
+You can use the `caches` and `cachesArchives` declaration on any subclass of `HadoopJavaProcessJob` to add things to Hadoop Distributed Cache. See the section on the [HadoopJavaProcessJob](./Hadoop-DSL-Language-Reference#hadoopjavaprocessjob) for more information.
+
+While this can be helpful for resource files or archives, this unfortunately help much with jars, because it doesn't add them to the classpath of your tasks. You have to programmatically add jars to Distributed Cache in the actual code of your Hadoop Java jobs to get the jars both added to Distributed Cache and added to the classpath of your tasks. For LinkedIn users, the Hadoop Starter Kit's hello-mapreduce-azkaban classes all do this.
