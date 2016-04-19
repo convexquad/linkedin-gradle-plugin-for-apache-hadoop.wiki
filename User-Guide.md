@@ -89,24 +89,23 @@ dependencies {
 ```
 
 #### Hadoop Zip Artifacts
-[Hadoop Zip Artifacts](./Hadoop-Zip-Artifacts)
+The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler: [Hadoop Zip Artifacts](./Hadoop-Zip-Artifacts).
 
 #### Azkaban Features
-[Azkaban Features](./Azkaban-Features)
+The Hadoop Plugin comes with tasks to compile the Hadoop DSL into job files for Azkaban and to upload zip artifacts to Azkaban: [Azkaban Features](./Azkaban-Features).
 
 #### Apache Pig Features
-
-[Apache Pig Features](./Apache-Pig-Features)
+The Hadoop Plugin comes with features that should make it much easier for you to quickly run and debug Apache Pig scripts: [Apache Pig Features](./Apache-Pig-Features).
 
 #### Apache Spark Features
 
-[Apache Spark Features](./Apache-Spark-Features)
+The Hadoop Plugin comes with features that should make it much easier for you to quickly run Apache Spark programs: [Apache Spark Features](./Apache-Spark-Features).
 
 #### Dependency Management Features
 
-Here
+The Hadoop Plugin comes with features that enable your company's Hadoop development and operations teams to disable poor dependency management practices: [Dependency Management Features)(./Dependency-Management-Features).
 
 #### Source Code Metadata Features
 
-[Source Code Metadata Features](./Source-Code-Metadata-Features)
+The Hadoop Plugin comes with features to record metadata about your source code and to build source code zips for your projects: [Source Code Metadata Features](./Source-Code-Metadata-Features).
 
