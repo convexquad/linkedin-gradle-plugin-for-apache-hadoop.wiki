@@ -113,7 +113,7 @@ At LinkedIn, you probably DO NOT want to declare a `main` zip. You usually want 
 
 ##### Hadoop Zip Artifact Tasks
 
-###### Generated <zipName>HadoopZip Tasks
+###### Generated \<zipName\>HadoopZip Tasks
 
 For each zip artifact you declare in the `hadoopZip` block using the `zip` method, a Gradle Zip task will be generated called `<zipName>HadoopZip`. If you run `gradle tasks` and look in the `Hadoop Plugin tasks` section, you should see all of the generated Zip tasks there.
 ```
