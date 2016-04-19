@@ -5,7 +5,7 @@
   * [Declare the Main Zip Artifact](#declare-the-main-zip-artifact)
   * [Hadoop Zip Artifact Tasks](#hadoop-zip-artifact-tasks)
     * [Generated &lt;zipName&gt;HadoopZip Tasks](#generated-zipnamehadoopzip-tasks)
-    * [startHadoopZips and <code>buildHadoopZips</code> Tasks](#starthadoopzips-and-buildhadoopzips-tasks)
+    * [startHadoopZips and buildHadoopZips Tasks](#starthadoopzips-and-buildhadoopzips-tasks)
 
 #### Hadoop Zip Artifacts
 **(Since version 0.5.14 - Contributed by Anant Nag from the Hadoop Dev India Team)** The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler. These features are declarative in nature - you declare the exact contents of your zip files and how they are laid out.
@@ -113,7 +113,7 @@ At LinkedIn, you probably DO NOT want to declare a `main` zip. You usually want 
 
 ##### Hadoop Zip Artifact Tasks
 
-###### Generated `<zipName>HadoopZip` Tasks
+###### Generated <zipName>HadoopZip Tasks
 
 For each zip artifact you declare in the `hadoopZip` block using the `zip` method, a Gradle Zip task will be generated called `<zipName>HadoopZip`. If you run `gradle tasks` and look in the `Hadoop Plugin tasks` section, you should see all of the generated Zip tasks there.
 ```
@@ -126,7 +126,7 @@ hadoopZip {
 ```
 For the example above, when you run `gradle tasks` you should see the task there: ![Hadoop Plugin Tasks PNG](./Images/HadoopPluginTasks.png)
 
-###### `startHadoopZips` and `buildHadoopZips` Tasks
+###### startHadoopZips and buildHadoopZips Tasks
 
 These are no-op placeholder tasks that allow you to setup task dependencies related to building the Hadoop zip artifacts you declared in the `hadoopZip` block.
 
