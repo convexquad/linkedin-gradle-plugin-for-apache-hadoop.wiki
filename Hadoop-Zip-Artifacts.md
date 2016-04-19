@@ -4,7 +4,7 @@
   * [Declare Base CopySpecs](#declare-base-copyspecs)
   * [Declare the Main Zip Artifact](#declare-the-main-zip-artifact)
   * [Hadoop Zip Artifact Tasks](#hadoop-zip-artifact-tasks)
-    * [Generated &lt;zipName&gt;HadoopZip Tasks](#generated-zipnamehadoopzip-tasks)
+    * [Generated \<zipName\>HadoopZip Tasks](#generated-zipnamehadoopzip-tasks)
     * [startHadoopZips and buildHadoopZips Tasks](#starthadoopzips-and-buildhadoopzips-tasks)
 
 #### Hadoop Zip Artifacts
