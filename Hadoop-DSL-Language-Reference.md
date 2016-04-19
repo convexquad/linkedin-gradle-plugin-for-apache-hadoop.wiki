@@ -93,7 +93,7 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 | 0.2.9	| Initial stable release |
 
 ##### Building the Hadoop DSL
-To compile the Hadoop DSL into Azkaban job and property files, see [Azkaban Features](https://github.com/convexquad/hadoop-plugin/wiki/Azkaban-Features).
+To compile the Hadoop DSL into Azkaban job and property files, see [Azkaban Features](./Azkaban-Features).
 
 Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted by the Hadoop DSL, but eventually the Hadoop Plugin may include compilers for other schedulers such as Apache Oozie.
 
