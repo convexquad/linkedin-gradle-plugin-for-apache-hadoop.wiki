@@ -15,73 +15,81 @@ The Hadoop Plugin will help you more effectively build, test and deploy Hadoop a
 
 The Plugin includes the **LinkedIn Gradle DSL for Apache Hadoop** (which we shall refer to as simply the "Hadoop DSL"), a language for specifying jobs and workflows for Hadoop workflow schedulers like Azkaban and Apache Oozie. Go directly to the [Hadoop DSL Language Reference](./Hadoop-DSL-Language-Reference).
 
-##### Using the Open-Source Plugin
+##### Using the Open-Source Hadoop Plugin
 
-Once you have built the Plugin jar, add it to the `buildscript` section of your `build.gradle`. Then to use the plugin, add the following to your `build.gradle`:
+The Hadoop Plugin is now published on [plugins.gradle.org](https://plugins.gradle.org/plugin/com.linkedin.gradle.hadoop.HadoopPlugin). Click on the link for a short snippet to add to your `build.gradle` file to start using the Hadoop Plugin today!
 
-```
-// In your build.gradle file:
-buildscript {
-  dependencies {
-    classpath files("<path>/hadoop-plugin-<version>.jar"); // replacing <path> and <version> as appropriate
-  }
-}
+##### Using the Hadoop Plugin at LinkedIn
 
-apply plugin: 'hadoop'
-```
+If you are using the Hadoop Plugin internally at LinkedIn, see our comprehensive instructions at go/HadoopPlugin on the LinkedIn Wiki to start using the Plugin.
 
-##### Using the Plugin at LinkedIn
-The Hadoop Plugin is distributed as a part of `RUM`. However, in your `product-spec.json` you need to tell `RUM` to apply the plugin to your multiproduct. To do this, simply add the following to the "product" section of your `product-spec.json`:
-```
-// In your product-spec.json:
-"product": {
-  ...
-  "li-hadoop-plugin": {
-    "version": "<version-number>"
-  }
-}
-```
-To get updates to the Hadoop Plugin, just change the version number. To get a known good version number, get the Hadoop Starter Kit by running `mint checkout hadoop-starter-kit` and check the `li-hadoop-plugin` version number in its `product-spec.json`.
+##### Hadoop Plugin Tasks
 
-Then to use the plugin, add the following to your `build.gradle`:
-```
-// For a working example, refer to the Hadoop Starter Kit multiproduct (go/HadoopStarterKit)
-// In the file <multiproduct>/<project>/build.gradle:
-apply plugin: 'li-hadoop'
-```
-
-##### Plugin Tasks
-
-To see all of the Hadoop Plugin tasks, type `gradle tasks` in any project in which you added `apply plugin: 'hadoop'` and look at the section titled `Hadoop Plugin tasks`. For example, you might see:
+To see all of the Hadoop Plugin tasks, run `gradle tasks` in the project directory of your Hadoop Plugin project and look at the section titled `Hadoop Plugin tasks`. You may see something like:
 
 ```
 Hadoop Plugin tasks
 -------------------
+azkabanNertzHadoopZip - Creates a Hadoop zip archive for azkabanNertz
+azkabanUpload - Uploads Hadoop zip archive to Azkaban
+azkabanWarHadoopZip - Creates a Hadoop zip archive for azkabanWar
 buildAzkabanFlows - Builds the Hadoop DSL for Azkaban. Have your build task depend on this task.
-buildPigCache - Build the cache directory to run Pig scripts by Gradle tasks
-run_count_by_country.pig - Run the Pig script src/main/pig/count_by_country.pig
-run_count_by_country_python.pig - Run the Pig script src/main/pig/count_by_country_python.pig
-run_member_event_count.pig - Run the Pig script src/main/pig/member_event_count.pig
-run_postal_code.pig - Run the Pig script src/main/pig/postal_code.pig
-run_verify_recommendations.pig - Run the Pig script src/main/pig/verify_recommendations.pig
+buildHadoopZips - Builds all of the Hadoop zip archives. Tasks that depend on Hadoop zips should depend on this task
+buildOozieFlows - Builds the Hadoop DSL for Apache Oozie. Have your build task depend on this task.
+buildPigCache - Build the cache directory to run Pig scripts by Gradle tasks. This task will be run automatically for you.
+buildScmMetadata - Writes SCM metadata about the project to the project's build directory
+checkDependencies - Task to help in controlling and monitoring the dependencies used in the project
+CRTHadoopZip - Creates a Hadoop CRT deployment zip archive
+disallowLocalDependencies - Task to disallow users from checking in local dependencies
+oozieCommand - Runs the oozieCommand specified by -Pcommand=CommandName
+oozieUpload - Uploads the Oozie project folder to HDFS
+printScmMetadata - Prints SCM metadata about the project to the screen
+run_count_by_country.pig - Run the Pig script src/main/pig/count_by_country.pig with no Pig parameters or JVM properties
+run_count_by_country_python.pig - Run the Pig script src/main/pig/count_by_country_python.pig with no Pig parameters or JVM properties
+run_member_event_count.pig - Run the Pig script src/main/pig/member_event_count.pig with no Pig parameters or JVM properties
+run_postal_code.pig - Run the Pig script src/main/pig/postal_code.pig with no Pig parameters or JVM properties
+run_verify_recommendations.pig - Run the Pig script src/main/pig/verify_recommendations.pig with no Pig parameters or JVM properties
 runPigJob - Runs a Pig job configured in the Hadoop DSL with gradle runPigJob -Pjob=<job name>. Uses the Pig parameters and JVM properties from the DSL.
+runSparkJob - Runs a Spark job configured in the Hadoop DSL with gradle runSparkJob -PjobName=<job name> -PzipTaskName=<zip task name>. Uses the Spark parameters and JVM properties from the DSL.
 showPigJobs - Lists Pig jobs configured in the Hadoop DSL that can be run with the runPigJob task
+showSparkJobs - Lists Spark jobs configured in the Hadoop DSL that can be run with the runSparkJob task
+startHadoopZips - Container task on which all the Hadoop zip tasks depend
+writeAzkabanPluginJson - Writes a default .azkabanPlugin.json file in the project directory
+writeOoziePluginJson - Writes a default .ooziePlugin.json file in the project directory
+writeScmPluginJson - Writes a default .scmPlugin.json file in the root project directory
 ```
 
-Some of these tasks will help you run and debug Pig scripts, and some of these tasks are related to the Hadoop DSL. See the sections below for descriptions of each.
+Some of these tasks will help you run and debug Hadoop jobs, some of them are related to the Hadoop DSL, and some of them will help you upload to Azkaban. See the sections below for descriptions of each.
 
-#### Apache Pig Features
+#### Hadoop DSL Language
 
-[Apache Pig Features](./Apache-Pig-Features)
+[Hadoop DSL Features](./Hadoop-DSL-Features)
+
+#### Hadoop Runtime Dependency Configuration
+
+Here
+
+#### Hadoop Zip Artifacts
+
+Here
 
 #### Azkaban Features
 
 [Azkaban Features](./Azkaban-Features)
 
-#### Hadoop DSL Features
+#### Apache Pig Features
 
-[Hadoop DSL Features](./Hadoop-DSL-Features)
+[Apache Pig Features](./Apache-Pig-Features)
 
-#### Source Control Management Features
+#### Apache Spark Features
 
-[Source Control Management Features](./Source-Control-Management-Features)
+[Apache Spark Features](./Apache-Spark-Features)
+
+#### Dependency Management Features
+
+Here
+
+#### Source Code Metadata Features
+
+[Source Code Metadata Features](./Source-Code-Metadata-Features)
+
