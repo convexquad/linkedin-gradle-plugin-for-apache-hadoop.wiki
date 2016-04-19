@@ -115,6 +115,7 @@ hadoopZip {
   }
 }
 ```
+For the example above, when you run `gradle tasks` you should see the task there: ![Hadoop Plugin Tasks PNG](./Images/HadoopPluginTasks.png)
 
 ###### `startHadoopZips` and `buildHadoopZips` Tasks
 
