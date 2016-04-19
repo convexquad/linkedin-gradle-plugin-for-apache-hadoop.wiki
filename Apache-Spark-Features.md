@@ -6,7 +6,7 @@
   * [Run Pig Scripts on the Gatewaya](#run-pig-scripts-on-the-gatewaya)
     * [Generated run_your_script_name.pig Tasks](#generated-run_your_script_namepig-tasks)
     * [showPigJobs Task](#showpigjobs-task)
-    * [runPigJob -PjobName= Task](#runpigjob--pjobname-task)
+    * [runPigJob -PjobName=\<jobName\> Task](#runpigjob--pjobname-task)
   * [Known Issues](#known-issues)
 
 #### Apache Pig Features
@@ -84,7 +84,7 @@ You should occasionally blow away `${pigCacheDir}` and `${remoteCacheDir}`, or t
 ###### showPigJobs Task
 This task will show all Pig jobs configured with the Hadoop DSL. Configuring a Pig job with the DSL will allow you to specify Pig parameters and JVM properties to be used with your script.
 
-###### runPigJob -PjobName=<jobName> Task
+###### runPigJob -PjobName=\<jobName\> Task
 This task runs a Pig job configured with the Hadoop DSL.
 
 You must pass the fully qualified name of the Pig job you want to run as the job name. The fully qualified job names may not be obvious, so run the `showPigJobs` task to see them.
