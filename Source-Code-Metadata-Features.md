@@ -1,21 +1,12 @@
 #### Table of Contents
-* [Source Control Management Features](#source-control-management-features)
-  * [Scm Features at LinkedIn](#scm-features-at-linkedin)
-  * [Scm Tasks](#scm-tasks)
-    * [gradle printScmMetadata](#gradle-printscmmetadata)
-    * [gradle buildScmMetadata](#gradle-buildscmmetadata)
-    * [gradle buildSourceZip](#gradle-buildsourcezip)
-    * [gradle writeScmPluginJson](#gradle-writescmpluginjson)
-    * [gradle buildHadoopZips](#gradle-buildhadoopzips)
-  * [Excluding Binary Resources from the Sources Zip](#excluding-binary-resources-from-the-sources-zip)
-  * [Configuring Hadoop Zip Archives with the Hadoop Zip Extension](#configuring-hadoop-zip-archives-with-the-hadoop-zip-extension)
-    * [hadoopRuntime Gradle Configuration](#hadoopruntime-gradle-configuration)
-    * [Hadoop Zip Extension libPath Method](#hadoop-zip-extension-libpath-method)
-    * [Hadoop Zip Extension base Method](#hadoop-zip-extension-base-method)
-    * [Hadoop Zip Extension main Method](#hadoop-zip-extension-main-method)
-    * [Hadoop Zip Extension cluster Method](#hadoop-zip-extension-cluster-method)
-    * [Hadoop Zip Extension zip Method](#hadoop-zip-extension-zip-method)
-    * [Configuring the Hadoop Zip Extension](#configuring-the-hadoop-zip-extension)
+* [Source Code Metadata Features](#source-code-metadata-features)
+  * [Source Code Metadata Features at LinkedIn](#source-code-metadata-features-at-linkedin)
+  * [Source Code Metadata Tasks](#source-code-metadata-tasks)
+    * [printScmMetadata Task](#printscmmetadata-task)
+    * [buildScmMetadata Task](#buildscmmetadata-task)
+    * [buildSourceZip Task](#buildsourcezip-task)
+    * [writeScmPluginJson Task](#writescmpluginjson-task)
+  * [Excluding Resource Files from the Sources Zip](#excluding-resource-files-from-the-sources-zip)
 
 #### Source Code Metadata Features
 **(Since version 0.3.9)** The Hadoop Plugin comes with features to record metadata about your source code and to build source code zips for your projects.
@@ -25,7 +16,9 @@ It is useful to include this information with your Hadoop zip artifacts. If some
 If for some reason you need to disable the ScmPlugin, you can pass `-PdisableScmPlugin` on the Gradle command line or add `disableScmPlugin=true` to your `gradle.properties` file.
 
 ##### Source Code Metadata Features at LinkedIn
-At LinkedIn, you don't need to run any of these tasks. They will be executed automatically when you build a Hadoop zip artifact declared with `hadoopZip`. However, you can customize the generation of the sources zip by running the `writeScmPluginJson` task and editing the `.scmPlugin.json` file written by the task.
+At LinkedIn, you don't need to run any of these tasks. They will be executed automatically when you build a Hadoop zip artifact declared with `hadoopZip`.
+
+However, you can customize the generation of the sources zip by running the `writeScmPluginJson` task and editing the `.scmPlugin.json` file written by the task.
 
 ##### Source Code Metadata Tasks
 
@@ -36,7 +29,7 @@ This task prints information about your project's source control management syst
 This task writes information about your project's source control management system to the `buildMetadata.json` file in your project's build directory.
 
 ###### buildSourceZip Task
-This task builds a sources zip, starting from the root Gradle project and excluding all project build directories and some known binary file types. This zip will be written to the build directory of the root project under the `distributions` folder.
+This task builds a sources zip, starting from the root Gradle project and excluding all project build directories and some known binary file types. This zip will be written to the build directory of the root project under the distributions folder.
 
 ###### writeScmPluginJson Task
 This task writes out a default `.scmPlugin.json` file into your top-level project's root directory that contains the ScmPlugin's default configuration information.
