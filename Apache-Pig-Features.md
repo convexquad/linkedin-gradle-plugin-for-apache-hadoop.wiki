@@ -25,17 +25,17 @@ In the out-of-the-box setup, the Plugin will use the directory `~/.hadoopPlugin`
 
 The plugin will first check if the `azkabanRuntime` configuration exists; if not, it will use the configuration `runtime`. If neither of these configurations exist, you will have to setup a `.pigProperties` file to tell the Hadoop Plugin how to run your Pig tasks as in the sections below.
 
-##### Customizing the Plugin Setup
+##### Customize the Plugin Setup
 If you wish to customize the setup, in your Hadoop Plugin project add a file called `.pigProperties` with the following:
 ```
-# Example custom setup that runs on the Magic gateway at LinkedIn. In the file <project>/.pigProperties:
+# Example custom setup that runs on the Nertz gateway at LinkedIn. In the file <projectDir>/.pigProperties:
 dependencyConf=azkabanRuntime
 pigCacheDir=/home/your-user-name/.hadoopPlugin
 pigCommand=/export/apps/pig/latest/bin/pig
 pigOptions=
-
+ 
 remoteCacheDir=/export/home/your-user-name/.hadoopPlugin
-remoteHostName=eat1-magicgw01.grid.linkedin.com
+remoteHostName=eat1-nertzgw01.grid.linkedin.com
 remoteSshOpts=-q -K
 ```
 
@@ -47,12 +47,12 @@ We recommend adding this file to your project's `.gitignore`, so that every deve
 * `pigOptions` - Additional options to pass to Pig
 * `remoteCacheDir` - Directory on the remote machine that will rsync'd with your local machine
 * `remoteHostName` - Name of the remote machine on which you will run Pig
-* `remoteSshOpts` - SSH options that will be used when logging into the remote machine
+* `remoteSshOpts` - `ssh` options that will be used when logging into the remote machine
 
 ##### Setup the Plugin to Run Pig Locally
 If you have a local install of Apache Pig, you can easily setup the Plugin to call your local install of Pig instead of Pig on a remote machine.
 ```
-# Example setup to run on a local install of Pig. In the file <project>/.pigProperties:
+# Example setup to run on a local install of Pig. In the file <projectDir>/.pigProperties:
 dependencyConf=runtime
 pigCacheDir=/home/abain/.hadoopPlugin
 pigCommand=pigCommand=/home/abain/pig-0.12.0/bin/pig
@@ -68,7 +68,7 @@ Note that in the local setup, you must specify the default UDF imports yourself 
 
 If you have a local install of Hadoop and HDFS, you might run with different arguments, such as `-x mapreduce`.
 
-##### Run Pig Scripts on the Gatewaya
+##### Run Pig Scripts on the Gateway
 Now that you have the Plugin set up, you can quickly run parameter-less Pig scripts with the `run_your_script_name.pig` tasks, or run Pig scripts that require parameters by configuring them with the Hadoop DSL.
 
 ###### Generated run_your_script_name.pig Tasks
@@ -89,7 +89,7 @@ This task runs a Pig job configured with the Hadoop DSL.
 
 You must pass the fully qualified name of the Pig job you want to run as the job name. The fully qualified job names may not be obvious, so run the `showPigJobs` task to see them.
 
-This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties configured in the Hadoop DSL on the command line when it executes Pig.
+This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties configured in the Hadoop DSL on the command line when it executes Pig. To see examples of how to configure Pig jobs with the Hadoop DSL, see the [Hadoop DSL Language Reference](./Hadoop-DSL-Language-Reference).
 
 ##### Known Issues
 You should occasionally blow away the local directory `~/.hadoopPlugin` and the directory `${remoteCacheDir}` on the gateway, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong dependencies, you might try this as well.
