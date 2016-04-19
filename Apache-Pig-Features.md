@@ -6,7 +6,7 @@
   * [Run Pig Scripts on the Gatewaya](#run-pig-scripts-on-the-gatewaya)
     * [Generated run_your_script_name.pig Tasks](#generated-run_your_script_namepig-tasks)
     * [showPigJobs Task](#showpigjobs-task)
-    * [runPigJob -PjobName=\<jobName\> Task](#runpigjob--pjobname-task)
+    * [runPigJob -PjobName=\<jobName\> Task](#runpigjob--pjobnamejobname-task)
   * [Known Issues](#known-issues)
 
 #### Apache Pig Features
