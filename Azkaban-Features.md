@@ -1,9 +1,8 @@
 #### Table of Contents
 * [Azkaban Features](#azkaban-features)
-  * [Azkaban Tasks](#azkaban-tasks)
-    * [gradle buildAzkabanFlows](#gradle-buildazkabanflows)
-    * [gradle writeAzkabanPluginJson](#gradle-writeazkabanpluginjson)
-    * [gradle azkabanUpload](#gradle-azkabanupload)
+  * [Build the Hadoop DSL for Azkaban](#build-the-hadoop-dsl-for-azkaban)
+  * [Configure Azkaban Upload Information](#configure-azkaban-upload-information)
+  * [Upload to Azkaban](#upload-to-azkaban)
 
 #### Azkaban Features
 The Hadoop Plugin comes with tasks to compile the Hadoop DSL into job files for Azkaban and to upload zip artifacts to Azkaban.
@@ -18,8 +17,8 @@ apply from: 'src/main/gradle/workflows.gradle'
 startHadoopZips.dependsOn buildAzkabanFlows
 build.dependsOn buildHadoopZips
    
-// Additionally, you need to configure the hadoopZip block. Read the section on the
-// hadoopZip block to understand how to add the compiled Hadoop DSL files to your zip.
+// Additionally, you need to configure the hadoopZip block. Read the section on Hadoop
+// Zip Artifacts to understand how to add the compiled Hadoop DSL files to your zip.
 ```
 
 ###### Configure Azkaban Upload Information
@@ -42,7 +41,7 @@ The value for the `azkabanZipTask` field in the `.azkabanPlugin.json` file shoul
 
 To use this task, first run the `writeAzkabanPluginJson` task described above and edit the `.azkabanPlugin.json` file appropriately. When the task runs, it will save your Azkaban session information under `~/.azkaban` in a file that only you can read. As long as your session is still valid, you will not have to re-enter your Azkaban password.
 
-This task specifically requires access to a console that supports password masking. The task may tell you to set your `JAVA_HOME` correctly to match the version of Java declared in your product-spec.json and to pass --no-daemon on the command line (or set org.gradle.daemon=false in your gradle.properties file). Once you take these steps, you will be able to use the task.
+This task specifically requires access to a console that supports password masking. At LinkedIn, the task may tell you to set your `JAVA_HOME` correctly to match the version of Java declared in your `product-spec.json` (a LinkedIn-specific file) and to pass `--no-daemon` on the command line (or set `org.gradle.daemon=false` in your `gradle.properties` file). Once you take these steps, you will be able to use the task.
 
 At LinkedIn, if you get a message about setting your `JAVA_HOME`, make one of the edits described below:
 ```
