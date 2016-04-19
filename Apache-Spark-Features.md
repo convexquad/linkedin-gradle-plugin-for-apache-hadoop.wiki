@@ -1,13 +1,12 @@
 #### Table of Contents
-* [Apache Pig Features](#apache-pig-features)
+* [Apache Spark Features](#apache-spark-features)
   * [Setup the Plugin](#setup-the-plugin)
-  * [Customizing the Plugin Setup](#customizing-the-plugin-setup)
-  * [Setup the Plugin to Run Pig Locally](#setup-the-plugin-to-run-pig-locally)
-  * [Run Pig Scripts on the Gatewaya](#run-pig-scripts-on-the-gatewaya)
-    * [Generated run_your_script_name.pig Tasks](#generated-run_your_script_namepig-tasks)
-    * [showPigJobs Task](#showpigjobs-task)
-    * [runPigJob -PjobName=\<jobName\> Task](#runpigjob--pjobnamejobname-task)
-  * [Known Issues](#known-issues)
+  * [Customize the Plugin Setup](#customize-the-plugin-setup)
+  * [Setup the Plugin to Run Spark Locally](#setup-the-plugin-to-run-spark-locally)
+  * [Run Spark Jobs on the Gateway](#run-spark-jobs-on-the-gateway)
+    * [showSparkJobs Task](#showsparkjobs-task)
+    * [runSparkJob -PjobName=\<jobName\> -PzipTaskName=\<zipTaskName\> Task](#runsparkjob--pjobnamejobname--pziptasknameziptaskname-task)
+    * [Known Issues](#known-issues)
 
 #### Apache Spark Features
 **(Since version 0.6.7)** The Hadoop Plugin comes with features that should make it much easier for you to quickly run Apache Spark programs.
@@ -67,7 +66,7 @@ This task runs a Spark job configured with the Hadoop DSL.
 
 You must pass the fully qualified name of the Spark job you want to run as the job name. The fully qualified job names may not be obvious, so run the `showSparkJobs` task to see them. To see examples of how to configure Spark jobs with the Hadoop DSL, see the [Hadoop DSL Language Reference](./Hadoop-DSL-Language-Reference).
 
-##### Known Issues
+###### Known Issues
 You should occasionally blow away the local directory `~/.hadoopPlugin` and the directory `${remoteCacheDir}` on the gateway, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong dependencies, you might try this as well.
 
 When you run on the gateway, you will see the message `tcgetattr: Invalid argument` go by. This message is safe to ignore.

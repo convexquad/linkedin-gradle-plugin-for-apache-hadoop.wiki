@@ -1,13 +1,13 @@
 #### Table of Contents
 * [Apache Pig Features](#apache-pig-features)
   * [Setup the Plugin](#setup-the-plugin)
-  * [Customizing the Plugin Setup](#customizing-the-plugin-setup)
+  * [Customize the Plugin Setup](#customize-the-plugin-setup)
   * [Setup the Plugin to Run Pig Locally](#setup-the-plugin-to-run-pig-locally)
-  * [Run Pig Scripts on the Gatewaya](#run-pig-scripts-on-the-gatewaya)
+  * [Run Pig Scripts on the Gateway](#run-pig-scripts-on-the-gateway)
     * [Generated run_your_script_name.pig Tasks](#generated-run_your_script_namepig-tasks)
     * [showPigJobs Task](#showpigjobs-task)
     * [runPigJob -PjobName=\<jobName\> Task](#runpigjob--pjobnamejobname-task)
-  * [Known Issues](#known-issues)
+    * [Known Issues](#known-issues)
 
 #### Apache Pig Features
 The Hadoop Plugin comes with features that should make it much easier for you to quickly run and debug Pig scripts.
@@ -91,7 +91,7 @@ You must pass the fully qualified name of the Pig job you want to run as the job
 
 This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties configured in the Hadoop DSL on the command line when it executes Pig. To see examples of how to configure Pig jobs with the Hadoop DSL, see the [Hadoop DSL Language Reference](./Hadoop-DSL-Language-Reference).
 
-##### Known Issues
+###### Known Issues
 You should occasionally blow away the local directory `~/.hadoopPlugin` and the directory `${remoteCacheDir}` on the gateway, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong dependencies, you might try this as well.
 
 When you run on the gateway, you will see the message `tcgetattr: Invalid argument` go by. This message is safe to ignore.
