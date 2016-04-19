@@ -1,12 +1,18 @@
 #### Table of Contents
 * [Overview](#overview)
-  * [Using the Open-Source Plugin](#using-the-open-source-plugin)
-  * [Using the Plugin at LinkedIn](#using-the-plugin-at-linkedin)
-  * [Plugin Tasks](#plugin-tasks)
-* [Apache Pig Features](#apache-pig-features)
+  * [Using the Open-Source Hadoop Plugin](#using-the-open-source-hadoop-plugin)
+  * [Using the Hadoop Plugin at LinkedIn](#using-the-hadoop-plugin-at-linkedin)
+  * [Hadoop Plugin Tasks](#hadoop-plugin-tasks)
+* [Hadoop DSL Language](#hadoop-dsl-language)
+  * [Hadoop DSL Language Reference](#hadoop-dsl-language-reference)
+  * [Building the Hadoop DSL for Azkaban](#building-the-hadoop-dsl-for-azkaban)
+* [Hadoop Runtime Dependency Configuration](#hadoop-runtime-dependency-configuration)
+* [Hadoop Zip Artifacts](#hadoop-zip-artifacts)
 * [Azkaban Features](#azkaban-features)
-* [Hadoop DSL Features](#hadoop-dsl-features)
-* [Source Control Management Features](#source-control-management-features)
+* [Apache Pig Features](#apache-pig-features)
+* [Apache Spark Features](#apache-spark-features)
+* [Dependency Management Features](#dependency-management-features)
+* [Source Code Metadata Features](#source-code-metadata-features)
 
 #### Overview
 This is the **LinkedIn Gradle Plugin for Apache Hadoop** User Guide. For the sake of brevity, we will refer to the plugin as simply the "Hadoop Plugin".
@@ -103,7 +109,7 @@ The Hadoop Plugin comes with features that should make it much easier for you to
 
 #### Dependency Management Features
 
-The Hadoop Plugin comes with features that enable your company's Hadoop development and operations teams to disable poor dependency management practices: [Dependency Management Features)(./Dependency-Management-Features).
+The Hadoop Plugin comes with features that enable your company's Hadoop development and operations teams to disable poor dependency management practices: [Dependency Management Features](./Dependency-Management-Features).
 
 #### Source Code Metadata Features
 

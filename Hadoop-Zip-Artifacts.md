@@ -1,3 +1,12 @@
+#### Table of Contents
+* [Hadoop Zip Artifacts](#hadoop-zip-artifacts)
+  * [Declare the Library Path and Hadoop Zip Artifacts](#declare-the-library-path-and-hadoop-zip-artifacts)
+  * [Declare Base CopySpecs](#declare-base-copyspecs)
+  * [Declare the Main Zip Artifact](#declare-the-main-zip-artifact)
+  * [Hadoop Zip Artifact Tasks](#hadoop-zip-artifact-tasks)
+    * [Generated &lt;zipName&gt;HadoopZip Tasks](#generated-zipnamehadoopzip-tasks)
+    * [startHadoopZips and <code>buildHadoopZips</code> Tasks](#starthadoopzips-and-buildhadoopzips-tasks)
+
 #### Hadoop Zip Artifacts
 **(Since version 0.5.14 - Contributed by Anant Nag from the Hadoop Dev India Team)** The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler. These features are declarative in nature - you declare the exact contents of your zip files and how they are laid out.
 

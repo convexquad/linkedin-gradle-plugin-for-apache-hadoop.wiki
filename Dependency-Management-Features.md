@@ -1,3 +1,9 @@
+#### Table of Contents
+* [Dependency Management Features](#dependency-management-features)
+  * [Dependency Management Tasks](#dependency-management-tasks)
+    * [checkDependencies Task](#checkdependencies-task)
+    * [disallowLocalDependencies Task](#disallowlocaldependencies-task)
+
 #### Dependency Management Features
 The Hadoop Plugin comes with features that enable your company's Hadoop development and operations teams to block dependencies that could be harmful to the cluster or to disable poor dependency management practices.
 
