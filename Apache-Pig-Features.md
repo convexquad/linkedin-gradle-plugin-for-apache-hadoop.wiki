@@ -1,13 +1,12 @@
 #### Table of Contents
 * [Apache Pig Features](#apache-pig-features)
-  * [Setup the Pig Plugin](#setup-the-pig-plugin)
-  * [Customizing the Pig Plugin Setup](#customizing-the-pig-plugin-setup)
-  * [Setup the Hadoop Plugin to Run Pig Locally](#setup-the-hadoop-plugin-to-run-pig-locally)
-  * [Pig Tasks](#pig-tasks)
-    * [gradle buildPigCache](#gradle-buildpigcache)
-    * [gradle run_your_script_name.pig](#gradle-run_your_script_namepig)
-    * [gradle showPigJobs](#gradle-showpigjobs)
-    * [gradle runPigJob -Pjob=jobName](#gradle-runpigjob--pjobjobname)
+  * [Setup the Plugin](#setup-the-plugin)
+  * [Customizing the Plugin Setup](#customizing-the-plugin-setup)
+  * [Setup the Plugin to Run Pig Locally](#setup-the-plugin-to-run-pig-locally)
+  * [Run Pig Scripts on the Gatewaya](#run-pig-scripts-on-the-gatewaya)
+    * [Generated run_your_script_name.pig Tasks](#generated-run_your_script_namepig-tasks)
+    * [showPigJobs Task](#showpigjobs-task)
+    * [runPigJob -PjobName= Task](#runpigjob--pjobname-task)
   * [Known Issues](#known-issues)
 
 #### Apache Pig Features
@@ -22,7 +21,9 @@ These tasks will build your project, `rsync` your Pig script and all of its tran
 ##### Setup the Plugin
 If you are using the Hadoop Plugin at LinkedIn, you don't need to do anything to set it up! By default, the Plugin comes setup out-of-the-box to run Pig scripts on the Nertz gateway. 
 
-In the out-of-the-box setup, the Plugin will use the directory `~/.hadoopPlugin` on your local box and the directory `/export/home/${user.name}/.hadoopPlugin` on the gateway for its working files. The plugin will first check if the `azkabanRuntime` configuration exists; if not, it will use the configuration `runtime`. If neither of these configurations exist, you will have to setup a `.pigProperties` file to tell the Hadoop Plugin how to run your Pig tasks as in the sections below.
+In the out-of-the-box setup, the Plugin will use the directory `~/.hadoopPlugin` on your local box and the directory `/export/home/${user.name}/.hadoopPlugin` on the gateway for its working files.
+
+The plugin will first check if the `azkabanRuntime` configuration exists; if not, it will use the configuration `runtime`. If neither of these configurations exist, you will have to setup a `.pigProperties` file to tell the Hadoop Plugin how to run your Pig tasks as in the sections below.
 
 ##### Customizing the Plugin Setup
 If you wish to customize the setup, in your Hadoop Plugin project add a file called `.pigProperties` with the following:
@@ -63,18 +64,20 @@ remoteHostName=
 remoteSshOpts=
 ```
 
-Note that in the local setup, you must specify the default UDF imports yourself (with `-Dudf.import.list`), as this is something the bin/pig script on the Nertz gateway does for you. Additionally, you must specify `udf.import.list` before specifying `-x local`, as Pig is sensitive to the order of its arguments. If you have a local install of Hadoop and HDFS, you might run with different arguments, such as `-x mapreduce`.
+Note that in the local setup, you must specify the default UDF imports yourself (with `-Dudf.import.list`), as this is something the bin/pig script on the Nertz gateway does for you. Additionally, you must specify `udf.import.list` before specifying `-x local`, as Pig is sensitive to the order of its arguments.
+
+If you have a local install of Hadoop and HDFS, you might run with different arguments, such as `-x mapreduce`.
 
 ##### Run Pig Scripts on the Gatewaya
 Now that you have the Plugin set up, you can quickly run parameter-less Pig scripts with the `run_your_script_name.pig` tasks, or run Pig scripts that require parameters by configuring them with the Hadoop DSL.
 
 ###### Generated run_your_script_name.pig Tasks
-In your Hadoop Plugin project, one of these tasks is generated for each for each `.pig` file found (recursively) under `<projectDir>/src/main`. These tasks run the given Pig script with NO Pig parameters and NO special JVM properties. The task does the following:
-* Copies the Pig scripts under `<project dir>/src/main`, the dependencies for the configuration `${dependencyConf}`, and the directory `<project dir>/resources` (if it exists) to the local directory `${pigCacheDir}`
+In your Hadoop Plugin project, one of these tasks is generated for each for each .pig file found (recursively) under `<projectDir>/src/main`. These tasks run the given Pig script with NO Pig parameters and NO special JVM properties. The task does the following:
+* Copies the Pig scripts under `<projectDir>/src/main`, the dependencies for the configuration `${dependencyConf}`, and the directory `<projectDir>/resources` (if it exists) to the local directory `${pigCacheDir}`
 * Generates the script `${pigCacheDir}/run_your_script_name.sh` (that executes the following steps in this list)
 * Creates the directory `${remoteCacheDir}` on the host `${remoteHostName}` if it does not already exist
-* rsync's `${pigCacheDir}` to $`{remoteCacheDir}`
-* SSH into `${remoteHostName}`, changes the directory to `${remoteCacheDir}`, and executes` ${pigCommand}` on the host `${remoteHostName}` with your script, passing all the jar dependencies that were rsync'd to `${remoteCacheDir}` as `-Dpig.additional.jars=${remoteCacheDir}/*.jar`
+* `rsync` the directory `${pigCacheDir}` to $`{remoteCacheDir}`
+* `ssh` into `${remoteHostName}`, changes the directory to `${remoteCacheDir}`, and executes` ${pigCommand}` on the host `${remoteHostName}` with your script, passing all the jar dependencies that were rsync'd to `${remoteCacheDir}` as `-Dpig.additional.jars=${remoteCacheDir}/*.jar`
 
 You should occasionally blow away `${pigCacheDir}` and `${remoteCacheDir}`, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong jar dependencies (like your script is calling old versions of your UDF's), you might try this as well.
 
@@ -84,7 +87,9 @@ This task will show all Pig jobs configured with the Hadoop DSL. Configuring a P
 ###### runPigJob -PjobName=<jobName> Task
 This task runs a Pig job configured with the Hadoop DSL.
 
-You must pass the fully qualified name of the Pig job you want to run as the job name. The fully qualified job names may not be obvious, so run the `showPigJobs` task to see them. This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties configured in the Hadoop DSL on the command line when it executes Pig.
+You must pass the fully qualified name of the Pig job you want to run as the job name. The fully qualified job names may not be obvious, so run the `showPigJobs` task to see them.
+
+This task will execute the same steps as the `run_your_script_name.pig` tasks, except that it will pass the Pig parameters and JVM properties configured in the Hadoop DSL on the command line when it executes Pig.
 
 ##### Known Issues
 You should occasionally blow away the local directory `~/.hadoopPlugin` and the directory `${remoteCacheDir}` on the gateway, or they will keep getting bigger. If you get stuck in a series of errors where it seems like you have the wrong dependencies, you might try this as well.
