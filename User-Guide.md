@@ -76,12 +76,22 @@ Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted b
 To see how to use the Hadoop DSL to build job files for Azkaban, see [Azkaban Features](./Azkaban-Features).
 
 #### Hadoop Runtime Dependency Configuration
+Applying the Hadoop Plugin will create the `hadoopRuntime` dependency configuration. You should add dependencies to this configuration that your Hadoop code doesn't need at compile time, but needs at runtime when it executes on the grid.
 
-Here
+For projects that also apply the Java Plugin, the `hadoopRuntime` configuration automatically extends the `runtime` configuration and adds the `jar` task. By default, everything in the `hadoopRuntime` configuration will be added to each Hadoop zip artifact you declare in the `hadoopZip` block.
+```
+// In your <rootProject>/<project>/build.gradle:
+// Declare Hadoop runtime dependencies using the hadoopRuntime dependency configuration
+dependencies {
+  hadoopRuntime "org.apache.avro:avro:1.7.7"
+  // ...
+}
+```
 
 #### Hadoop Zip Artifacts
+**(Since version 0.5.14 - Contributed by Anant Nag from the Hadoop Dev India Team)** The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler. These features are declarative in nature - you declare the exact contents of your zip files and how they are laid out.
 
-Here
+These features were specifically designed this way to reduce the amount of "magic" that happens while building your Hadoop zips. Our previous Hadoop developer tools at LinkedIn did a lot of magic when they built zips, and as a consequence users had a very difficult time understanding errors related to launching their Hadoop jobs.
 
 #### Azkaban Features
 
