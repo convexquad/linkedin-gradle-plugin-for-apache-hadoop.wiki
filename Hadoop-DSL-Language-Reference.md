@@ -639,7 +639,7 @@ pigJob('jobName') {               // Sets type=pig n the job file
 ```
 
 ###### SparkJob
-**((Since version 0.6.5. Methods driverMemory, executorMemory, numExecutors, executorCores and jars since version 0.9.1.)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
+**(Since version 0.6.5. Methods driverMemory, executorMemory, numExecutors, executorCores and jars since version 0.9.1.)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
 ```
 def flags = ['verbose', 'version']              // Set of flags to pass to spark-submit
 def params = ['param1', 'param2', 'param3']     // Ordered list of params to pass to the app jar
