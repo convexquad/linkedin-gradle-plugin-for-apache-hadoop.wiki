@@ -77,7 +77,7 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 |---------|-------------|
 | 0.9.x | Latest development series |
 | 0.9.1 | Add extra typed methods for Hadoop DSL SparkJob properties |
-| **0.8.14** | **(Recommended) Last recommended version in the 0.8.x series that includes a number of minor fixes ** |
+| **0.8.14** | **(Recommended) Last recommended version in the 0.8.x series that includes a number of minor fixes** |
 | 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
 | 0.7.10 | New `HadoopShellJob` job type |
 | 0.6.10 | Added `applyProfile` method. Last recommended version in the 0.6.x series. |
