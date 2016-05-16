@@ -18,19 +18,19 @@ These tasks will build your project, `rsync` the contents of a zip archive to th
 If for some reason you need to disable the Plugin, you can pass `-PdisableSparkPlugin` on the Gradle command line or add `disableSparkPlugin=true` to your `gradle.properties` file.
 
 ##### Setup the Plugin
-If you are using the Hadoop Plugin at LinkedIn, you don't need to do anything to set it up! By default, the Plugin comes setup out-of-the-box to run Spark programs on the Nertz gateway. 
+If you are using the Hadoop Plugin at LinkedIn, you don't need to do anything to set it up! By default, the Plugin comes setup out-of-the-box to run Spark programs on the cluster gateway.
 
 In the out-of-the-box setup, the Plugin will use the directory `~/.hadoopPlugin` on your local box and the directory `/export/home/${user.name}/.hadoopPlugin` on the gateway for its working files.
 
 ##### Customize the Plugin Setup
 If you wish to customize the setup, in your Hadoop Plugin project add a file called `.sparkProperties` with the following:
 ```
-# Example custom setup that runs on the Nertz gateway at LinkedIn. In the file <projectDir>/.sparkProperties:
+# Example custom setup that runs on the cluster gateway at LinkedIn. In the file <projectDir>/.sparkProperties:
 sparkCacheDir=/home/your-user-name/.hadoopPlugin
 sparkCommand=/export/apps/spark/latest/bin/spark-submit
  
 remoteCacheDir=/export/home/your-user-name/.hadoopPlugin
-remoteHostName=eat1-nertzgw01.grid.linkedin.com
+remoteHostName=theGatewayNode.linkedin.com
 remoteSshOpts=-q -K
 ```
 
@@ -49,7 +49,7 @@ We recommend adding this file to your project's `.gitignore`, so that every deve
 sparkCacheDir=/home/<userName>/.hadoopPlugin
 sparkCommand=/home/<userName>/app/spark-submit
  
-# Must blank these out to override the out of the box LinkedIn setup for the Nertz gateway
+# Must blank these out to override the out of the box LinkedIn setup for the cluster gateway
 remoteCacheDir=
 remoteHostName=
 remoteSshOpts=

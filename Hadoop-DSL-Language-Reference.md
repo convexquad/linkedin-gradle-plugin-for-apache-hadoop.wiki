@@ -75,7 +75,9 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
-| **0.8.x** | **(Recommended) 0.8.x series includes latest minor improvements and fixes** |
+| 0.9.x | Latest development series |
+| 0.9.1 | Add extra typed methods for Hadoop DSL SparkJob properties |
+| **0.8.14** | **(Recommended) Last recommended version in the 0.8.x series that includes a number of minor fixes ** |
 | 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
 | 0.7.10 | New `HadoopShellJob` job type |
 | 0.6.10 | Added `applyProfile` method. Last recommended version in the 0.6.x series. |
@@ -637,28 +639,28 @@ pigJob('jobName') {               // Sets type=pig n the job file
 ```
 
 ###### SparkJob
-**(Since version 0.6.5)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
+**((Since version 0.6.5. Methods driverMemory, executorMemory, numExecutors, executorCores and jars since version 0.9.1.)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
 ```
 def flags = ['verbose', 'version']              // Set of flags to pass to spark-submit
 def params = ['param1', 'param2', 'param3']     // Ordered list of params to pass to the app jar
- 
+
 sparkJob('jobName') {
-  uses 'com.linkedin.hello.HelloSparkJob'       // Required. Sets class=com.linkedin.hello.HelloSparkJob in the job file.
-  executes 'mySparkJob.jar'                     // Required. Sets execution-jar=mySparkJob.jar in the job file.
-  enableFlags flags                             // Sets flag.verbose=true and flag.version=true in the job file. Multiple flags can be passed in this way.
-  appParams params                              // Sets params=param1 param2 param3 in the job file. Usually you would pass input and output file paths.
-  set sparkConfs: [
-   'spark.authenticate': 'true',                // Sets conf.spark.authenticate=true in the job file
-   'key1': 'value1',                            // Other configurations can be passed in similar way
-   'key2': 'value2'
-  ]
-  set properties: [                             // Other spark-submit options can be passed here. They will be written as it is in the job file.
-   'num-executors': '120',                      // Sets num-executor=120 in the job file
-   'executor-memory': '2g',                     // Sets executor-memory=2g in the job file
-   'jars': 'jar1,jar2,jar3'                     // Sets jars=jar1,jar2,jar3 in the job file.
-  ]
-  queue 'default'                               // Sets queue=default in the job file
-  // All other HadoopJavaProcessJob syntax is supported
+  uses 'com.linkedin.hello.HelloSparkJob'       // Required. Sets class=com.linkedin.hello.HelloSparkJob in the job file.
+  executes 'mySparkJob.jar'                     // Required. Sets execution-jar=mySparkJob.jar in the job file.
+  driverMemory '2G'                             // Sets driver-memory=2G in the job file. This sets the amount of memory used by the Spark driver.
+  executorMemory '4G'                           // Sets executor-memory=4G in the job file. This sets the amount of memory used by Spark executors.
+  numExecutors 400                              // Sets num-executors=400 in the job file. This sets the number of Spark executors.
+  executorCores 2                               // Sets executor-cores=2 in the job file. This sets the number of executor cores in each Spark executor.
+  jars 'foo.jar,bar.jar'                        // Sets jars=foo.jar,bar.jar in the job file. This specifies the jars which should be added to the classpath of Spark jobs during execution.
+  enableFlags flags                             // Sets flag.verbose=true and flag.version=true in the job file. Multiple flags can be passed in this way.
+  set sparkConfs: [
+   'spark.authenticate': 'true',                // Sets conf.spark.authenticate=true in the job file
+   'key1': 'value1',                            // Other configurations can be passed in similar way
+   'key2': 'value2'
+  ]
+  appParams params                              // Sets params=param1 param2 param3 in the job file. Usually you would pass input and output file paths.
+  queue 'default'                               // Sets queue=default in the job file
+  // All other HadoopJavaProcessJob syntax is supported
 }
 ```
 

@@ -27,7 +27,7 @@ build.dependsOn buildHadoopZips
 Edit this file to tell the Hadoop Plugin how to upload to Azkaban. You should add this file to your project's `.gitignore` so that each developer on your team can have their own copy. This file has the following format:
 ```
 {
-    "azkabanUrl": "https://eat1-nertzaz01.grid.linkedin.com:8443/",
+    "azkabanUrl": "https://theAzkabanServer.linkedin.com:8443/",
     "azkabanProjName": "abain-hello-pig-azkaban",
     "azkabanZipTask": "azkabanHadoopZip",
     "azkabanValidatorAutoFix": "true",

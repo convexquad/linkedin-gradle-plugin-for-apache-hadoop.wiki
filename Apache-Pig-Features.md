@@ -19,7 +19,7 @@ These tasks will build your project, `rsync` your Pig script and all of its tran
 **(Since version 0.3.9)** If for some reason you need to disable the Plugin, you can pass `-PdisablePigPlugin` on the Gradle command line or add `disablePigPlugin=true` to your `gradle.properties` file.
 
 ##### Setup the Plugin
-If you are using the Hadoop Plugin at LinkedIn, you don't need to do anything to set it up! By default, the Plugin comes setup out-of-the-box to run Pig scripts on the Nertz gateway. 
+If you are using the Hadoop Plugin at LinkedIn, you don't need to do anything to set it up! By default, the Plugin comes setup out-of-the-box to run Pig scripts on the cluster gateway. 
 
 In the out-of-the-box setup, the Plugin will use the directory `~/.hadoopPlugin` on your local box and the directory `/export/home/${user.name}/.hadoopPlugin` on the gateway for its working files.
 
@@ -28,14 +28,14 @@ The plugin will first check if the `azkabanRuntime` configuration exists; if not
 ##### Customize the Plugin Setup
 If you wish to customize the setup, in your Hadoop Plugin project add a file called `.pigProperties` with the following:
 ```
-# Example custom setup that runs on the Nertz gateway at LinkedIn. In the file <projectDir>/.pigProperties:
+# Example custom setup that runs on the cluster gateway at LinkedIn. In the file <projectDir>/.pigProperties:
 dependencyConf=azkabanRuntime
 pigCacheDir=/home/your-user-name/.hadoopPlugin
 pigCommand=/export/apps/pig/latest/bin/pig
 pigOptions=
  
 remoteCacheDir=/export/home/your-user-name/.hadoopPlugin
-remoteHostName=eat1-nertzgw01.grid.linkedin.com
+remoteHostName=theGatewayNode.linkedin.com
 remoteSshOpts=-q -K
 ```
 
@@ -58,13 +58,13 @@ pigCacheDir=/home/abain/.hadoopPlugin
 pigCommand=pigCommand=/home/abain/pig-0.12.0/bin/pig
 pigOptions=-Dudf.import.list=org.apache.pig.builtin.:oink.:com.linkedin.pig.:com.linkedin.pig.date. -x local
 
-# Must blank these out to override the out of the box LinkedIn setup for the Nertz gateway
+# Must blank these out to override the out of the box LinkedIn setup for the cluster gateway
 remoteCacheDir=
 remoteHostName=
 remoteSshOpts=
 ```
 
-Note that in the local setup, you must specify the default UDF imports yourself (with `-Dudf.import.list`), as this is something the bin/pig script on the Nertz gateway does for you. Additionally, you must specify `udf.import.list` before specifying `-x local`, as Pig is sensitive to the order of its arguments.
+Note that in the local setup, you must specify the default UDF imports yourself (with `-Dudf.import.list`), as this is something the bin/pig script on the cluster gateway does for you. Additionally, you must specify `udf.import.list` before specifying `-x local`, as Pig is sensitive to the order of its arguments.
 
 If you have a local install of Hadoop and HDFS, you might run with different arguments, such as `-x mapreduce`.
 
