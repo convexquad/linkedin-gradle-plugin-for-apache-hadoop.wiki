@@ -261,49 +261,75 @@ If you were paying close attention, you might have wondered how the DSL keywords
 ###### Gradle and Groovy Problems
 Gradle and Groovy each have a few painful idiosyncrasies that are guaranteed to cause you problems if you don't know about them.
 
-* Groovy `def` variables are limited to the scope of the Gradle file in which you declare them.
-* Dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
+* Groovy Defs and Double-Quoted Strings
+Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring string, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
 ```
 def myVariable1 = "src/main/pig"
 def myVariable2 = '${myVariable1}'  // Is the string "${myVariable1}"
 def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 ```
 
-* Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
-* Additionally, Groovy `def` closures (functions) have a funny interaction with Gradle that causes the delegate of the closure to always be set to the scope in which they are declared, instead of the scope in which the closure is invoked. This means that if you declare a Groovy `def` function in global scope, it will always evaluate in the context of global scope, even if you call the function from another scope. To get around this problem, declare Groovy defs in the scope in which you wish to use them.
+* Groovy Each Closures
+Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
+
+Additionally, Groovy `each` closures have an issue with Gradle interactions that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope. We've seen different behavior on this issue with different versions of Gradle. For these reasons, we suggest you don't use Groovy `each` closures. Just use regular `for` loops instead.
 ```
 hadoop {
-  buildPath "azkaban"
+  buildPath "azkaban"
 }
-  
+  
 // WARNING: This will run five times, because we return out of the closure and not out of the loop
 [1, 2, 3, 4, 5].each { index ->
-  println index
-  if (index == 1) return index;
+  println index
+  if (index == 1) return index;
 }
-  
+  
+workflow('workflow1') {
+  // WARNING: The closure may evaluate in Hadoop DSL global scope instead of the workflow scope, depending on the version of Gradle
+  [1, 2, 3, 4, 5].each { index ->
+    job("jobName${index}") { }
+    println(lookup(".jobName${index}").name) // The jobs got added to global scope instead of the workflow
+  }
+ 
+  // Just use regular for loops instead
+  for (index in [1, 2, 3, 4, 5]) { index ->
+    job("jobName${index}") { }
+    println(lookup(".workflow1.jobName${index}").name)
+  }
+}
+// Lesson: Don't use Groovy each closures, just use regular for loops instead
+```
+
+* Groovy Def Closures
+Groovy `def` closures (functions) also have an interaction issue with Gradle that causes the Hadoop DSL scope of the closure to be set to the scope in which the closure is declared, instead of the scope in which the closure is invoked. This means that if you declare a Groovy `def` function in global scope, it will always evaluate in the context of global scope, even if you call the function from another scope. To get around this problem, declare Groovy `def` functions in the scope in which you wish to use them, or use the Hadoop DSL `lookup` function to get a reference to the correct Hadoop DSL object you wish to pass as an argument to your Groovy `def` function.
+```
+hadoop {
+  buildPath "azkaban"
+}
+  
 // WARNING: calling this will create jobs in global scope, even if called from within another scope
 def globalScopeDef = { index ->
-  job("jobName${index}") { }
+  job("jobName${index}") { }
 }
-  
+  
 workflow('workflow1') {
-  for (int index = 1; index <= 5; index++) {
-    globalScopeDef(index);  // WARNING: These jobs declared in global scope!
-    println(lookup(".jobName${index}").name)
-  }
-  
-  // Since this def is created in workflow scope, it will create jobs in the workflow
-  def localScopeDef = { index ->
-    job("jobName${index}") { }
-  }
-  
-  for (int index = 1; index <= 5; index++) {
-    localScopeDef(index);   // OK: These jobs declared in workflow1 scope like you intended
-    println(lookup(".workflow1.jobName${index}").name)
-  }
+  // WARNING: These jobs declared in global scope!
+  for (int index = 1; index <= 5; index++) {
+    globalScopeDef(index);
+    println(lookup(".jobName${index}").name)
+  }
+  
+  // Since this def is created in workflow scope, it will create jobs in the workflow
+  def localScopeDef = { index ->
+    job("jobName${index}") { }
+  }
+  
+  for (int index = 1; index <= 5; index++) {
+    localScopeDef(index);   // OK: These jobs declared in workflow1 scope like you intended
+    println(lookup(".workflow1.jobName${index}").name)
+  }
 }
-// Lesson: be careful using Groovy each closures, and define Groovy def functions in the scope in which you want to use them
+// Lesson: define Groovy def functions in the scope in which you want to use them
 ```
 
 ###### Variables, Names and Scope
