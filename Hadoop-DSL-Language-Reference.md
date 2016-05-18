@@ -263,7 +263,7 @@ Gradle and Groovy each have a few painful idiosyncrasies that are guaranteed to 
 
 * Groovy `def` Variables and Double-Quoted Strings
 
-Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring string, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
+Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring strings, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
 ```
 def myVariable1 = "src/main/pig"
 def myVariable2 = '${myVariable1}'  // Is the string "${myVariable1}"
