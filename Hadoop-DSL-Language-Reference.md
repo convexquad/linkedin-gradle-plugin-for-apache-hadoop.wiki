@@ -261,7 +261,8 @@ If you were paying close attention, you might have wondered how the DSL keywords
 ###### Gradle and Groovy Problems
 Gradle and Groovy each have a few painful idiosyncrasies that are guaranteed to cause you problems if you don't know about them.
 
-* Groovy Defs and Double-Quoted Strings
+* Groovy `def` Variables and Double-Quoted Strings
+
 Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring string, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
 ```
 def myVariable1 = "src/main/pig"
@@ -269,11 +270,13 @@ def myVariable2 = '${myVariable1}'  // Is the string "${myVariable1}"
 def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 ```
 
-* Groovy Each Closures
+* Groovy `each` Closures
 
 Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
 
-Additionally, Groovy `each` closures have an issue with Gradle interactions that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope. We've seen different behavior on this issue with different versions of Gradle. **For these reasons, we suggest you don't use Groovy `each` closures.** Just use regular `for` loops instead.
+Additionally, Groovy `each` closures have an issue with Gradle interactions that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope. We've seen different behavior on this issue with different versions of Gradle.
+
+**For these reasons, we suggest you don't use Groovy `each` closures.** Just use regular `for` loops instead.
 ```
 hadoop {
   buildPath "azkaban"
