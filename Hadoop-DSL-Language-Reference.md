@@ -270,9 +270,10 @@ def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 ```
 
 * Groovy Each Closures
+
 Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
 
-Additionally, Groovy `each` closures have an issue with Gradle interactions that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope. We've seen different behavior on this issue with different versions of Gradle. For these reasons, we suggest you don't use Groovy `each` closures. Just use regular `for` loops instead.
+Additionally, Groovy `each` closures have an issue with Gradle interactions that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope. We've seen different behavior on this issue with different versions of Gradle. **For these reasons, we suggest you don't use Groovy `each` closures.** Just use regular `for` loops instead.
 ```
 hadoop {
   buildPath "azkaban"
@@ -300,7 +301,8 @@ workflow('workflow1') {
 // Lesson: Don't use Groovy each closures, just use regular for loops instead
 ```
 
-* Groovy Def Closures
+* Groovy Def Closures
+
 Groovy `def` closures (functions) also have an interaction issue with Gradle that causes the Hadoop DSL scope of the closure to be set to the scope in which the closure is declared, instead of the scope in which the closure is invoked. This means that if you declare a Groovy `def` function in global scope, it will always evaluate in the context of global scope, even if you call the function from another scope. To get around this problem, declare Groovy `def` functions in the scope in which you wish to use them, or use the Hadoop DSL `lookup` function to get a reference to the correct Hadoop DSL object you wish to pass as an argument to your Groovy `def` function.
 ```
 hadoop {
