@@ -219,3 +219,26 @@ workflow('workflow1') {
 You can use the `caches` and `cachesArchives` declaration on any subclass of `HadoopJavaProcessJob` to add things to Hadoop Distributed Cache. See the section on the [HadoopJavaProcessJob](./Hadoop-DSL-Language-Reference#hadoopjavaprocessjob) for more information.
 
 While this can be helpful for resource files or archives, this unfortunately help much with jars, because it doesn't add them to the classpath of your tasks. You have to programmatically add jars to Distributed Cache in the actual code of your Hadoop Java jobs to get the jars both added to Distributed Cache and added to the classpath of your tasks. For LinkedIn users, the Hadoop Starter Kit's hello-mapreduce-azkaban classes all do this.
+
+##### Can I use Hadoop Closures inside of Hadoop Closures?
+Although you can declare a `hadoopClosure` inside of another `hadoopClosure`, the Hadoop DSL will effectively consider all Hadoop Closures as if they were defined at a single plugin-wide scope, so it is hard to imagine any situations in which this be advantageous.
+
+On the other hand, you can definitely evaluate one `hadoopClosure` inside of another. The issue becomes what Hadoop `definitionSet` to use to perform the inner evaluation. The most natural `definitionSet` to use for the inner evaluation is probably the same `definitionSet` being used to evaluate the outer `hadoopClosure`. To use the same `definitionSet` for both, you can use the Hadoop DSL `definitionSetName` method to get the name of the current `definitionSet` when you evaluate the inner `hadoopClosure`.
+```
+definitionSet name: 'myDefs', defs: [
+  'foo': 'val1',
+  'bar': 'val2'
+}
+  
+hadoopClosure name: 'closure1', closure: {
+  println lookupDef('foo')
+}
+  
+hadoopClosure name: 'closure2', closure: {
+  println lookupDef('bar')
+  evalHadoopClosure name: 'closure1', defs: definitionSetName()  // Evaluate closure1 against the same definition set being used to evaluate closure2
+}
+  
+evalHadoopClosure name: 'closure2', defs: 'myDefs'
+// Prints 'val1' and 'val1' on separate lines
+```

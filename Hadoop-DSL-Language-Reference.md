@@ -274,31 +274,31 @@ def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 
 Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
 
-Additionally, Groovy `each` closures have an interaction issue with Gradle that may cause the code inside the closure to evaluate in the context of global scope, rather than scope in which the each closure runs. This means that any Hadoop DSL declarations you make inside the closure may take effect in global scope.
+Additionally, Groovy `each` closures have an interaction issue with Gradle that causes closures nested underneath a `hadoop` block to evaluate in the context of `hadoop` scope. This means that any Hadoop DSL declarations you make inside the closure may take effect in `hadoop` scope, rather than the scope in which the closure is declared or evaluated.
 
-We've seen different behavior on this issue with different versions of Gradle. **For these reasons, we suggest you don't use Groovy `each` closures.** Just use regular `for` loops instead.
+**For these reasons, we suggest you don't use Groovy each closures. Just use regular for loops instead.**
 ```
-hadoop {
-  buildPath "azkaban"
-}
-  
 // WARNING: This will run five times, because we return out of the closure and not out of the loop
 [1, 2, 3, 4, 5].each { index ->
   println index
   if (index == 1) return index;
 }
   
-workflow('workflow1') {
-  // WARNING: The closure may evaluate in Hadoop DSL global scope instead of the workflow scope, depending on the version of Gradle
-  [1, 2, 3, 4, 5].each { index ->
-    job("jobName${index}") { }
-    println(lookup(".jobName${index}").name) // The jobs got added to global scope instead of the workflow
-  }
- 
-  // Just use regular for loops instead
-  for (index in [1, 2, 3, 4, 5]) { index ->
-    job("jobName${index}") { }
-    println(lookup(".workflow1.jobName${index}").name)
+hadoop {
+  buildPath "azkaban"
+  
+  workflow('workflow1') {
+    // WARNING: Since the closure is nested underneath a hadoop block it will evaluate in hadoop scope instead of the workflow scope
+    [1, 2, 3, 4, 5].each { index ->
+      job("jobName${index}") { }
+      println(lookup("hadoop.jobName${index}").name)     // The jobs got added to hadoop scope instead of the workflow
+    }
+  
+    // Just use regular for loops instead
+    for (index in [1, 2, 3, 4, 5]) {
+      job("jobName${index}") { }
+      println(lookup("workflow1.jobName${index}").name)  // Now the jobs have been added to the workflow
+    }
   }
 }
 // Lesson: Don't use Groovy each closures, just use regular for loops instead
