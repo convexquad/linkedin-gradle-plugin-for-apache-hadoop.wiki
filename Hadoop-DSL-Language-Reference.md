@@ -308,7 +308,7 @@ hadoop {
 
 Groovy `def` closures (functions) also have an interaction issue with Gradle that causes the Hadoop DSL scope of the closure to be set to the scope in which the closure is declared, instead of the scope in which the closure is invoked. This means that if you declare a Groovy `def` function in global scope, it will always evaluate in the context of global scope, even if you call the function from another scope.
 
-To get around this problem, declare Groovy `def` functions in the scope in which you wish to use them, or use the Hadoop DSL `lookup` function to get a reference to the correct Hadoop DSL object you wish to pass as an argument to your Groovy `def` function.
+To get around this problem, declare Groovy `def` functions in the scope in which you wish to use them, or use the Hadoop DSL `lookup` function inside your Groovy `def` function and pass the fully qualified name of a Hadoop DSL object as an argument to your function.
 ```
 hadoop {
   buildPath "azkaban"
@@ -336,7 +336,20 @@ workflow('workflow1') {
     println(lookup(".workflow1.jobName${index}").name)
   }
 }
-// Lesson: define Groovy def functions in the scope in which you want to use them
+
+// ANOTHER WAY: Use the lookup function inside your Groovy def function and pass a fully qualified name as an argument to your function
+def updateJob(fullyQualifiedJobName) {
+  lookup(fullyQualifiedJobName) {
+    set properties: [
+     'foo':'bar'
+    ]
+  }
+}
+  
+// Pass the fully qualified workflow name to your Groovy def function so that it can lookup the desired object
+updateJob('.workflow1.jobName1')
+  
+// Lesson: define Groovy def functions in the scope in which you want to use them, or have your Groovy def functions use lookup with a fully-qualified name
 ```
 
 ###### Variables, Names and Scope
