@@ -762,21 +762,40 @@ voldemortBuildPushJob('jobName') {
 ```
 // Below is for the MySQL -> HDFS use case that you can use preset:
 gobblinJob('jobName') {
-  workDir '/hdfs/directory'  // Optional
-  preset 'mysqlToHdfs'       // Optional
-  set properties: [          // Optional. Add Gobblin parameters along with other Azkaban parameters such as 'user.to.proxy'.
-    'user.to.proxy' : 'jnchang',
-    'source.querybased.schema' : 'database_name',
-    'source.entity' : 'table_name',
-    'source.conn.host' : 'eat1-db1234.corp.linkedin.com',
-    'source.conn.username' : 'user_name',
-    'source.conn.password' : 'ENC(encrypted_password)',
-    'encrypt.key.loc' : '/file/in/hdfs.key',
-    'extract.table.type' : 'snapshot_only',
-    'extract.is.full' : true,
-    'data.publisher.replace.final.dir' : true,
-    'data.publisher.final.dir' : '${gobblin.work_dir}/job-output'
-  ]
+  gobblin.work_dir '/hdfs/directory'   // Optional
+  gobblin.config_preset 'mysqlToHdfs'  // Optional
+  set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
+    'user.to.proxy' : 'userid',
+    'source.querybased.schema' : 'database_name',
+    'source.entity' : 'table_name',
+    'source.conn.host' : 'eat1-db1234.corp.linkedin.com',
+    'source.conn.username' : 'user_name',
+    'source.conn.password' : 'ENC(encrypted_password)',
+    'encrypt.key.loc' : '/file/in/hdfs.key',
+    'extract.table.type' : 'snapshot_only',
+    'extract.is.full' : true,
+    'data.publisher.replace.final.dir' : true,
+    'data.publisher.final.dir' : '${gobblin.work_dir}/job-output'
+  ]
+}
+ 
+// Below is for the HDFS -> MySQL use case that you can use preset:
+gobblinJob('jobName') {
+  gobblin.work_dir '/hdfs/directory'   // Optional
+  gobblin.config_preset 'hdfsToMysql'  // Optional
+  set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
+    'user.to.proxy' : 'userid',
+    'source.filebased.data.directory' : '/source/path/in/hdfs',
+    'jdbc.publisher.table_name' : 'test_user'
+    'jdbc.publisher.database_name' : 'test_database',
+    'jdbc.publisher.username' : 'db_user_id',
+    'jdbc.publisher.password' : 'ENC(encrypted_password)'
+    'jdbc.publisher.url' : 'jdbc:mysql://test.corp.linkedin.com'
+    'jdbc.publisher.encrypt_key_loc' : '/file/in/hdfs.key',
+    'converter.avro.jdbc.entry_fields_pairs : '{"userId":"user_id" , "memberId":"member_id"}',
+    'jdbc.publisher.replace_table' : true
+    'extract.table.type' : 'snapshot_only'
+  ]
 }
 ```
 
