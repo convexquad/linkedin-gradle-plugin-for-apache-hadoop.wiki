@@ -274,7 +274,7 @@ def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
 
 Another potential source of issues is with Groovy `each` closures. If you try to end the evaluation of a Groovy `each` iteration by returning a result, the loop actually will not terminate, as the result is being returned from the closure, not the loop itself.
 
-Additionally, Groovy `each` closures have an interaction issue with Gradle that causes closures nested underneath a `hadoop` block to evaluate in the context of `hadoop` scope. This means that any Hadoop DSL declarations you make inside the closure may take effect in `hadoop` scope, rather than the scope in which the closure is declared or evaluated.
+Additionally, Groovy `each` closures have an interaction issue with Gradle that causes `each` closures declared underneath a `hadoop` block to evaluate in the context of `hadoop` scope. This means that any Hadoop DSL declarations you make inside the closure may take effect in `hadoop` scope, rather than the scope in which the closure is declared or evaluated.
 
 **For these reasons, we suggest you don't use Groovy each closures. Just use regular for loops instead.**
 ```
