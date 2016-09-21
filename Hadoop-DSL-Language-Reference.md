@@ -482,7 +482,7 @@ hadoop {
 ```
 
 ###### Property Sets
-**(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that jobs, property files and other property sets can all inherit from a property set. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
+**(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that jobs, property files and other property sets can all inherit from a property set using the `baseProperties` declaration. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
 
 Property sets are in-memory abstractions only. To actually write properties to disk, declare a `propertyFile` or job that inherits from your property set and build that instead.
 
@@ -696,8 +696,10 @@ def flags = ['verbose', 'version']              // Set of flags to 
 def params = ['param1', 'param2', 'param3']     // Ordered list of params to pass to the app jar
 
 sparkJob('jobName') {
-  uses 'com.linkedin.hello.HelloSparkJob'       // Required. Sets class=com.linkedin.hello.HelloSparkJob in the job file.
+  uses 'com.linkedin.hello.HelloSparkJob'       // Required if executing a jar. Sets class=com.linkedin.hello.HelloSparkJob in the job file.
   executes 'mySparkJob.jar'                     // Required. Sets execution-jar=mySparkJob.jar in the job file.
+  // You can also execute PySpark instead of a jar. If you execute PySpark, do not declare a "uses" declaration.
+  // executes 'hello_pyspark.py'                // Required. Sets execution-jar=hello_pyspark.py in the job file.
   driverMemory '2G'                             // Sets driver-memory=2G in the job file. This sets the amount of memory used by the Spark driver.
   executorMemory '4G'                           // Sets executor-memory=4G in the job file. This sets the amount of memory used by Spark executors.
   numExecutors 400                              // Sets num-executors=400 in the job file. This sets the number of Spark executors.
@@ -1014,7 +1016,6 @@ addWorkflow('workflow1', 'workflow2') {
   }
   targets clear: 'true', targetNames: ['job3']    // Clears the previously declared workflow target job4
 }
-
 
 // When cloning child workflows, you can also clear previous flow dependencies the same way, e.g. flowDepends clear: 'true', targetNames: ['job1']
 ```
