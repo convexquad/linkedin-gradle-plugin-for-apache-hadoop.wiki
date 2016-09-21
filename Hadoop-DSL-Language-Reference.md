@@ -60,7 +60,7 @@ The Hadoop DSL is a language for specifying jobs and workflows for Hadoop workfl
 
 * You can easily describe your jobs in a single file (or several files), instead of having to create one Azkaban job file per job
 * The Hadoop DSL is an embedded Groovy DSL, so it is (basically) just Groovy. You can use Groovy code anywhere you want throughout the DSL.
-* While you will mostly use the DSL to specify your workflows and jobs, you can also drop down and manually work with the classes and objects that define the DSL.
+* While you will mostly use the DSL to specify your workflows and jobs, you can also drop down and manually work with the classes and objects that define the DSL
 * The DSL is statically compiled into job files at build time. Since it's statically compiled, it can be statically checked! The static checker will catch all kinds of potential problems with your jobs at build time. This will end the edit-upload-run-repeat cycle of having to edit your job files until you finally get them all specified correctly.
 
 While the DSL should be convenient for all Hadoop users, the true win from the DSL is for large Hadoop workflows, i.e. workflows with dozens or even hundreds of jobs. In projects like these, users actually need code to generate and control their workflows. This is exactly what the Hadoop DSL provides.
@@ -75,9 +75,11 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
-| 0.9.x | Latest development series |
+| 0.10.x | Latest development series |
+| 0.10.0 | Add HadoopValidatorPlugin with PigValidatorPlugin in its stack |
+| **0.9.17** | **(Recommended) Last recommended version in the 0.9.x series that includes a number of minor fixes** |
 | 0.9.1 | Add extra typed methods for Hadoop DSL SparkJob properties |
-| **0.8.14** | **(Recommended) Last recommended version in the 0.8.x series that includes a number of minor fixes** |
+| 0.8.14 | Last recommended version in the 0.8.x series that includes a number of minor fixes |
 | 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
 | 0.7.10 | New `HadoopShellJob` job type |
 | 0.6.10 | Added `applyProfile` method. Last recommended version in the 0.6.x series. |
@@ -98,6 +100,9 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 To compile the Hadoop DSL into Azkaban job and property files, see [Azkaban Features](./Azkaban-Features).
 
 Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted by the Hadoop DSL, but eventually the Hadoop Plugin may include compilers for other schedulers such as Apache Oozie.
+
+#### Apache Oozie Status
+Although we started on a Hadoop DSL compiler for Apache Oozie, we did not complete it, and it is currently not in a usable form. We are not currently working on it, although it is possible we might go back and finish it in the future.
 
 ##### Hadoop DSL Source Code
 If you need to know exactly how something works, you can check the Hadoop DSL source code. You can check the source code on GitHub at https://github.com/linkedin/linkedin-gradle-plugin-for-apache-hadoop/tree/master/hadoop-plugin/src/main/groovy/com/linkedin/gradle/hadoopdsl.
@@ -477,7 +482,7 @@ hadoop {
 ```
 
 ###### Property Sets
-**(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that they can inherit from other property sets; then jobs and property files can inherit from a property set. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
+**(Since version 0.3.7)** Property sets are an easy way to declare sets of properties. The nice thing about property sets is that jobs, property files and other property sets can all inherit from a property set. This makes it really easy to build different groups of properties and then apply them in different workflows, jobs and property files.
 
 Property sets are in-memory abstractions only. To actually write properties to disk, declare a `propertyFile` or job that inherits from your property set and build that instead.
 
@@ -685,7 +690,7 @@ pigJob('jobName') {               // Sets type=pig n the job file
 ```
 
 ###### SparkJob
-**(Since version 0.6.5. Methods driverMemory, executorMemory, numExecutors, executorCores and jars since version 0.9.1.)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
+**(Since version 0.6.5. Support for declaring driverMemory, executorMemory, numExecutors, executorCores and jars since version 0.9.1. Support for PySpark since version 0.9.11)** Extends the `HadoopJavaProcessJob` class. The job type for Apache Spark jobs.
 ```
 def flags = ['verbose', 'version']              // Set of flags to pass to spark-submit
 def params = ['param1', 'param2', 'param3']     // Ordered list of params to pass to the app jar
@@ -762,8 +767,8 @@ voldemortBuildPushJob('jobName') {
 ```
 // Below is for the MySQL -> HDFS use case that you can use preset:
 gobblinJob('jobName') {
-  gobblin.work_dir '/hdfs/directory'   // Optional
-  gobblin.config_preset 'mysqlToHdfs'  // Optional
+  work_dir '/hdfs/directory'   // Optional
+  config_preset 'mysqlToHdfs'  // Optional
   set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
     'user.to.proxy' : 'userid',
     'source.querybased.schema' : 'database_name',
@@ -781,8 +786,8 @@ gobblinJob('jobName') {
  
 // Below is for the HDFS -> MySQL use case that you can use preset:
 gobblinJob('jobName') {
-  gobblin.work_dir '/hdfs/directory'   // Optional
-  gobblin.config_preset 'hdfsToMysql'  // Optional
+  work_dir '/hdfs/directory'   // Optional
+  config_preset 'hdfsToMysql'  // Optional
   set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
     'user.to.proxy' : 'userid',
     'source.filebased.data.directory' : '/source/path/in/hdfs',
@@ -823,13 +828,30 @@ hdfsToEspressoJob('jobName') {
 **(Since version 0.7.11)** Extends the `Job` class. The job type for loading data from HDFS to Teradata.
 ```
 hdfsToTeradataJob('jobName') {
-  hostName 'dw.foo.com'                        // Required
-  userId 'scott'                               // Required
-  credentialName 'com.linkedin.teradata.scott' // Required
-  sourceHdfsPath '/job/data/src'               // Required
-  targetTable 'teradataTable'                  // Required
+  hostName 'dw.foo.com'                             // Required
+  userId 'scott'                                    // Required
+  credentialName 'com.linkedin.teradata.scott'      // Deprecated
+  cryptoKeyFilePath '/hdfs/path/to/passphrase/file' // Since version 0.9.5
+  encryptedCredential 'eyJ2YWwiOiJiQzVCU09HbDVwYndxNFRXV00y3UzhQdFdjPSIsInZlciI6IjEuMSJ9' // Since version 0.9.5
+  sourceHdfsPath '/job/data/src'                    // Required
+  targetTable 'teradataTable'                       // Required
   avroSchemaPath '/job/data/src/avro.avsc'
   avroSchemaInline '{"type":"record", "namespace":"com.example", "name":"FullName", "fields":[{"name":"first","type":"string"},{"name":"last","type":"string"}]}'
+  set hadoopProperties: [
+    'hadoopPropertyName1' : 'hadoopPropertyValue1',
+    'hadoopPropertyName2' : 'hadoopPropertyValue2'
+  ]
+}
+
+// Hive support has been added since version 0.9.15
+hdfsToTeradataJob('jobName') {
+  hostName 'dw.foo.com'                        // Required
+  userId 'scott'                               // Required
+  cryptoKeyFilePath '/hdfs/path/to/passphrase/file' 
+  encryptedCredential 'eyJ2YWwiOiJiQzVCU09HbDVwYndxNFRXV00y3UzhQdFdjPSIsInZlciI6IjEuMSJ9'
+  sourceHiveDatabase 'hive_database'           // Required
+  sourceHiveTable 'hive_table'                 // Required         
+  targetTable 'teradataTable'                  
   set hadoopProperties: [
     'hadoopPropertyName1' : 'hadoopPropertyValue1',
     'hadoopPropertyName2' : 'hadoopPropertyValue2'
@@ -843,7 +865,9 @@ hdfsToTeradataJob('jobName') {
 teradataToHdfsJob('jobName') {
   hostName 'dw.foo.com'                        // Required
   userId 'scott'                               // Required
-  credentialName 'com.linkedin.teradata.scott' // Required
+  credentialName 'com.linkedin.teradata.scott' // Deprecated
+  cryptoKeyFilePath '/hdfs/path/to/passphrase/file' // Since version 0.9.5
+  encryptedCredential 'eyJ2YWwiOiJiQzVCU09HbDVwYndxNFRXV00y3UzhQdFdjPSIsInZlciI6IjEuMSJ9' // Since version 0.9.5
   sourceTable 'person'                         // Either sourceTable or sourceQuery is required
   sourceQuery 'select * from person;'          // Either sourceTable or sourceQuery is required
   targetHdfsPath '/job/data/test/output'       // Required
@@ -990,6 +1014,9 @@ addWorkflow('workflow1', 'workflow2') {
   }
   targets clear: 'true', targetNames: ['job3']    // Clears the previously declared workflow target job4
 }
+
+
+// When cloning child workflows, you can also clear previous flow dependencies the same way, e.g. flowDepends clear: 'true', targetNames: ['job1']
 ```
 
 ###### Using Qualified Names
