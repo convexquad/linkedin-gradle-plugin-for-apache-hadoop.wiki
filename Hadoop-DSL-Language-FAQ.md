@@ -245,3 +245,25 @@ hadoopClosure name: 'closure2', closure: {
 evalHadoopClosure name: 'closure2', defs: 'myDefs'
 // Prints 'val1' and 'val1' on separate lines
 ```
+
+##### Can a Hadoop DSL definition set inherit from another definition set?
+There is no inheritance model for definition sets. However, when you declare a `definitionSet` it will return a Groovy `Map`. This makes it easy combine previous definitions to form new definition sets using the Groovy `+` operator.
+```
+// Create a new named definition set and save a reference to the Groovy Map it returns
+def contextOneMap = definitionSet name: "context1", defs: [
+  var2: 'VAL2',
+  var3: 3
+]
+ 
+// Perhaps you have some more things declared in a regular Groovy Map
+def anotherMap = [
+  'anotherVar1': 'anotherVal1'
+]
+  
+// Another way to derive new definition sets is to save a reference to the Groovy Map returned when declaring
+// a previous definitionSet and then append it to the new defs with the Groovy plus operator
+definitionSet name: "anotherDefinitionSet", defs: contextOneMap + anotherMap + [
+  var2: 'VAL2_UPDATED',
+  var4: false
+]
+```

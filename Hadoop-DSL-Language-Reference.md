@@ -268,11 +268,18 @@ Gradle and Groovy each have a few painful idiosyncrasies that are guaranteed to 
 
 * Groovy `def` Variables and Double-Quoted Strings
 
-Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring strings, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"` and does not work with Groovy single quotes.
+Groovy `def` variables are limited to the scope of the Gradle file in which you declare them. Read about Hadoop DSL definition sets to solve this problem. When declaring strings, remember in Groovy that dollar-sign variable replacement requires the use of double-quotes as in `"${myVariable}"`. If you use single-quoted strings, Groovy will not resolve any dollar-sign variables within the string.
 ```
 def myVariable1 = "src/main/pig"
-def myVariable2 = '${myVariable1}'  // Is the string "${myVariable1}"
-def myVariable3 = "${myVariable1}"  // Is the string "src/main/pig"
+def myVariable2 = "${myVariable1}"           // Groovy will resolve this double-quoted dollar-sign variable to the string "src/main/pig"
+def myVariable3 = '${voldemort.dev.cluster}' // Since you used a single-quoted string, you will get back '${voldemort.dev.cluster}'
+```
+
+* Azkaban Parameter Substitution
+
+Azkaban also supports a variable replacement mechanism, and unfortunately it also uses dollar-sign notation, which can be extremely confusing. You should read the section entitled "Parameter Substition" at https://azkaban.github.io/azkaban/docs/latest/#job-configuration. This means that if you use Groovy single quotes to declare a dollar-sign string, it will be resolved at execution time by Azkaban.
+```
+def myVariable3 = '${voldemort.dev.cluster}' // This variable is resolved at execution time by Azkaban
 ```
 
 * Groovy `each` Closures
@@ -1202,6 +1209,8 @@ Internally, the Hadoop DSL changes the current definition set with the `setDefin
 In your Hadoop closures, you can retrieve the current definition set name by using the `definitionSetName` method. This allows you to have Groovy logic in your closures that is customized for each definition set.
 
 Since definition sets are meta-level constructs (you can use them to affect your Groovy logic), they are not technically named Hadoop DSL elements. Thus, definition sets are not added to Hadoop DSL scopes, and you cannot use them with the `lookup` function. Definition sets always exist in their own plugin-wide scope, regardless of where they are declared.
+
+When you declare a `definitionSet`, it will return a Groovy `Map`, which allows you to easily combine previous definitions to form new definition sets using the Groovy `+` operator.
 ```
  
 // Add definitions to the default definition set (called "default")
@@ -1210,10 +1219,17 @@ definitionSet defs: [
   var2: "val2"
 ]
  
-// Create a new named definition set
-definitionSet name: "context1", defs: [
+// Create a new named definition set and save a reference to the Groovy Map it returns
+def contextOneMap = definitionSet name: "context1", defs: [
   var2: 'VAL2',
   var3: 3
+]
+
+// Another way to derive new definition sets is to save a reference to the Groovy Map returned when declaring
+// a previous definitionSet and then append it to the new defs with the Groovy plus operator
+definitionSet name: "anotherDefinitionSet", defs: contextOneMap + [
+  var2: 'VAL2_UPDATED',
+  var4: false
 ]
  
 // If you redeclare an existing definition set, the existing one is updated. This allows you to extend
@@ -1308,7 +1324,7 @@ The basic idea is that since closures are first-class constructs in Groovy, we c
 
 There are two types of Hadoop closures: anonymous (unnamed) closures and named closures. When you want to evaluate Hadoop closures, use `evalHadoopClosures` to evaluate all of your anonymous Hadoop closures against a particular definition set, or use `evalHadoopClosure` to evaluate a particular named closure.
 
-Similar to definition sets, Hadoop closures are meta-level constructs that always exist in their own plugin-wide scope, regardless of where they are declared. Although you can use `lookup` inside a Hadoop closure, you cannot `lookup` the closure itself.
+Similar to definition sets, Hadoop closures are meta-level constructs that always exist in their own plugin-wide scope, regardless of where they are declared. Although you can use `lookup` inside a Hadoop closure, you cannot `lookup` the closure itself. However, you can get a reference to the Groovy closure for the `hadoopClosure` when you declare it.
 
 ###### Declaring and Evaluating Hadoop Closures
 In this first example, we'll demonstrate some of the basic ways you can declare and evaluate Hadoop closures.
@@ -1328,8 +1344,8 @@ hadoopClosure closure: {
   job("anon${lookupDef('jobName')}") { }
 }
  
-// Declare a named Hadoop closure
-hadoopClosure name: 'namedClosure', closure: {
+// Declare a named Hadoop closure and save a reference to the Groovy closure it returns
+def theNamedClosure = hadoopClosure name: 'namedClosure', closure: {
   job("named${lookupDef('jobName')}") { }
 }
  
