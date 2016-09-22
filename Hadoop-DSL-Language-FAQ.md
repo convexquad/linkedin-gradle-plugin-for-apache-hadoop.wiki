@@ -12,6 +12,7 @@
   * [How can I make a job or workflow conditionally depend on several other jobs that I need to check in a loop?](#how-can-i-make-a-job-or-workflow-conditionally-depend-on-several-other-jobs-that-i-need-to-check-in-a-loop)
   * [How can I add things to Hadoop Distributed Cache? Can I use this to specify the jars my Hadoop Java Job needs?](#how-can-i-add-things-to-hadoop-distributed-cache-can-i-use-this-to-specify-the-jars-my-hadoop-java-job-needs)
   * [Can I use Hadoop Closures inside of Hadoop Closures?](#can-i-use-hadoop-closures-inside-of-hadoop-closures)
+  * [Can a Hadoop DSL definition set inherit from another definition set?](#can-a-hadoop-dsl-definition-set-inherit-from-another-definition-set)
 
 #### Hadoop DSL Language FAQ
 
