@@ -364,6 +364,22 @@ updateJob('.workflow1.jobName1')
 // Lesson: define Groovy def functions in the scope in which you want to use them, or have your Groovy def functions use lookup with a fully-qualified name
 ```
 
+* Use Explicit Parens to Pass Groovy Lists
+
+Sometimes when using Groovy and Gradle together, the compiler has issues with functions that take lists. If you write a function or use a Hadoop DSL method that takes a list, you might need to use explicit parenthesis to get the compiler to understand your code.
+```
+hadoop {
+  buildPath "azkaban"
+}
+ 
+def myFunction = { myList ->
+  println myList
+}
+ 
+myFunction [1, 2, 3, 4]  // Error: Could not find method getAt() for arguments [[1, 2, 3, 4]]
+myFunction([1, 2, 3, 4]) // Prints [1, 2, 3, 4]
+```
+
 ###### Variables, Names and Scope
 You might have noticed that whenever we have created workflows or jobs in the DSL, that we have named them with a string - for example, `pigJob('job2')`. As a programming language, the most interesting thing about the Hadoop DSL is that it has explicit (static) scope, but dynamic name resolution at build time.
 
