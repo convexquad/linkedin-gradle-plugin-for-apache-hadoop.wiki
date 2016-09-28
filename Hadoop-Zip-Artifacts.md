@@ -8,7 +8,7 @@
     * [startHadoopZips and buildHadoopZips Tasks](#starthadoopzips-and-buildhadoopzips-tasks)
 
 #### Hadoop Zip Artifacts
-**(Since version 0.5.14 - Contributed by Anant Nag from the Hadoop Dev India Team)** The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler. These features are declarative in nature - you declare the exact contents of your zip files and how they are laid out.
+**(Since version 0.5.14 - Contributed by Anant Nag)** The Hadoop Plugin includes a number of features for building Hadoop zip artifacts that can be uploaded to your Hadoop workflow scheduler. These features are declarative in nature - you declare the exact contents of your zip files and how they are laid out.
 
 These features were specifically designed this way to reduce the amount of "magic" that happens while building your Hadoop zips. Previous generations of Hadoop developer tools at LinkedIn did a lot of magic when built zips, and as a consequence users had a very difficult time understanding errors related to launching their Hadoop jobs.
 
@@ -17,11 +17,12 @@ To configure what zip artifacts you want to build, declare a `hadoopZip` block. 
 
 By default, these dependencies will be placed in the root directory of the zip. However, you can customize this path within the zip by setting the `libPath` property in the `hadoopZip` block. Most users either set this property to `./lib` or just leave it set to the default value.
 
-Within a `hadoopZip` block, invoke the `zip` method to declare a Hadoop zip artifact. Invoking the `zip` method creates a Gradle Zip tasks whose artifact name is set to `projectName-projectVersion-zipName.zip` (with `zipName` as the artifact classifier).
+Within a `hadoopZip` block, invoke the `zip` method to declare a Hadoop zip artifact. Invoking the `zip` method creates a Gradle Zip task whose artifact name is set to `projectName-projectVersion-zipName.zip` (with `zipName` as the artifact classifier).
 
 With this method, you can declare zip artifacts for different Hadoop clusters or workflow managers. You can customize the contents of each zip by using Gradle [CopySpecs](https://docs.gradle.org/current/javadoc/org/gradle/api/file/CopySpec.html).
 ```
 // In your <rootProject>/<project>/build.gradle:
+
 // Declare that your build depends on the Hadoop zips, and that Hadoop zips depend on building the Hadoop DSL
 startHadoopZips.dependsOn buildAzkabanFlows
 build.dependsOn buildHadoopZips

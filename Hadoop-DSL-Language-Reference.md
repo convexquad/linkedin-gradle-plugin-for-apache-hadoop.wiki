@@ -76,7 +76,6 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 | Version | Description |
 |---------|-------------|
 | 0.10.x | Latest development series |
-| 0.10.0 | Add HadoopValidatorPlugin with PigValidatorPlugin in its stack |
 | **0.9.17** | **(Recommended) Last recommended version in the 0.9.x series that includes a number of minor fixes** |
 | 0.9.1 | Add extra typed methods for Hadoop DSL SparkJob properties |
 | 0.8.14 | Last recommended version in the 0.8.x series that includes a number of minor fixes |

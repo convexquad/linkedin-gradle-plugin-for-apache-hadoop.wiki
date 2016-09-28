@@ -35,7 +35,7 @@ This task builds a sources zip, starting from the root Gradle project and exclud
 This task writes out a default `.scmPlugin.json` file into your top-level project's root directory that contains the ScmPlugin's default configuration information.
 
 ##### Excluding Resource Files from the Sources Zip
-**(Since version 0.5.1 - Contributed by Anant Nag from the LinkedIn Hadoop Dev India Team)** By default, the `buildSourceZip` task excludes the project build directories and some known binary file types from the zip.
+**(Since version 0.5.1 - Contributed by Anant Nag)** By default, the `buildSourceZip` task excludes the project build directories and some known binary file types from the zip.
 
 However, users with large resource files stored in their project folders may find that these resources are added to the sources zip. If the resource files are very large, this can cause your build to be much slower.
 

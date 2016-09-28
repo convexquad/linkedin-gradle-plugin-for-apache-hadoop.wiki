@@ -85,8 +85,11 @@ To see how to use the Hadoop DSL to build job files for Azkaban, see [Azkaban Fe
 Applying the Hadoop Plugin will create the `hadoopRuntime` dependency configuration. You should add dependencies to this configuration that your Hadoop code doesn't need at compile time, but needs at runtime when it executes on the grid.
 
 For projects that also apply the Java Plugin, the `hadoopRuntime` configuration automatically extends the `runtime` configuration and adds the `jar` task. By default, everything in the `hadoopRuntime` configuration will be added to each Hadoop zip artifact you declare in the `hadoopZip` block.
+
+To see the dependencies that will be added to the `hadoopRuntime` configuration, run `ligradle dependencies --configuration hadoopRuntime`.
 ```
 // In your <rootProject>/<project>/build.gradle:
+
 // Declare Hadoop runtime dependencies using the hadoopRuntime dependency configuration
 dependencies {
   hadoopRuntime "org.apache.avro:avro:1.7.7"
