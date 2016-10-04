@@ -821,7 +821,7 @@ gobblinJob('jobName') {
     'jdbc.publisher.password' : 'ENC(encrypted_password)'
     'jdbc.publisher.url' : 'jdbc:mysql://test.corp.linkedin.com'
     'jdbc.publisher.encrypt_key_loc' : '/file/in/hdfs.key',
-    'converter.avro.jdbc.entry_fields_pairs : '{"userId":"user_id" , "memberId":"member_id"}',
+    'converter.avro.jdbc.entry_fields_pairs' : '{"userId":"user_id" , "memberId":"member_id"}',
     'jdbc.publisher.replace_table' : true
     'extract.table.type' : 'snapshot_only'
   ]
