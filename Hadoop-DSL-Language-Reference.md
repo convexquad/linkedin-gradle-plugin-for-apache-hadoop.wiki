@@ -75,8 +75,16 @@ The following versions of the Hadoop Plugin contain feature updates to the Hadoo
 
 | Version | Description |
 |---------|-------------|
-| 0.10.x | Latest development series |
-| **0.9.17** | **(Recommended) Last recommended version in the 0.9.x series that includes a number of minor fixes** |
+| 0.12.x | Latest development series |
+| 0.12.2 | **(Recommended) Add TableauJob job type support. Fix issue with missing isGrouping property on cloned workflows.** |
+| 0.12.0 | Add initial Hadoop Plugin example project |
+| 0.11.19 | Prevent core-site.xml from polluting the IDE classpath |
+| 0.11.18 | Add supports for a required parameters check |
+| 0.11.16 | Support for Pinot job type. Support for groupJobs declaration for child workflows that generates child workflows as Azkaban embedded flows. |
+| 0.11.4 | Automatic syntax completion for the Hadoop DSL in IntelliJ IDEA available |
+| 0.10.15 | Last recommended version in the 0.10.x series that includes Azkaban CLI tasks and improved azkabanUpload features |
+| 0.9.17 | Last recommended version in the 0.9.x series that includes a number of minor fixes |
+| 0.9.5 | Added SQL job type |
 | 0.9.1 | Add extra typed methods for Hadoop DSL SparkJob properties |
 | 0.8.14 | Last recommended version in the 0.8.x series that includes a number of minor fixes |
 | 0.7.11 | New job types for Espresso, Gobblin and Teradata. Last recommended version in the 0.7.x series. |
@@ -101,7 +109,7 @@ To compile the Hadoop DSL into Azkaban job and property files, see [Azkaban Feat
 Right now, Azkaban is the only Hadoop workflow scheduler which can be targeted by the Hadoop DSL, but eventually the Hadoop Plugin may include compilers for other schedulers such as Apache Oozie.
 
 #### Apache Oozie Status
-Although we started on a Hadoop DSL compiler for Apache Oozie, we did not complete it, and it is currently not in a usable form. We are not currently working on it, although it is possible we might go back and finish it in the future.
+Although we started on a Hadoop DSL compiler for Apache Oozie, we did not complete it, and it is currently not in a usable form. We are not currently working on it and it is unlikely to be completed.
 
 ##### Hadoop DSL Source Code
 If you need to know exactly how something works, you can check the Hadoop DSL source code. You can check the source code on GitHub at https://github.com/linkedin/linkedin-gradle-plugin-for-apache-hadoop/tree/master/hadoop-plugin/src/main/groovy/com/linkedin/gradle/hadoopdsl.
@@ -109,7 +117,10 @@ If you need to know exactly how something works, you can check the Hadoop DSL so
 ##### Hadoop DSL GroovyDoc and Sources Jars
 The Hadoop Plugin includes a complete set of GroovyDoc and sources jars for all the classes in the Hadoop Plugin, including the the Hadoop DSL classes.
 
-These jars are published to Bintray at https://bintray.com/convexquad/maven/linkedin-gradle-plugin-for-apache-hadoop/view#files/com/linkedin/hadoop-plugin/hadoop-plugin. Once you download the jar you want, explode it using "jar xvf <jarFile>" to get the actual GroovyDoc or sources.
+These jars are published to Bintray at https://bintray.com/convexquad/maven/linkedin-gradle-plugin-for-apache-hadoop/view#files/com/linkedin/hadoop-plugin/hadoop-plugin. Once you download the jar you want, explode it using `jar xvf <jarFile>` to get the actual GroovyDoc or sources.
+
+#### Hadoop DSL Syntax Auto-Completion in IntelliJ IDEA
+The Hadoop DSL supports automatic **syntax completion** in all recent versions of IntelliJ IDEA. Simply run "./gradlew idea" from the root directory of any project for which you apply the Hadoop Plugin (and the IDEA plugin), open the project in IDEA, and wait for indexing to complete. Then syntax completion will be available for the Hadoop DSL in any .gradle file. Additionally, you can CTRL-click only any Hadoop DSL language feature to click-thru to the Hadoop DSL source for that feature. This makes it very easy to check the extensive GroovyDoc that is available for every Hadoop DSL language feature.
 
 ##### Learning the Hadoop DSL By Example
 ###### Declarative Workflows, Jobs and Their Dependencies
@@ -276,7 +287,7 @@ def myVariable3 = '${voldemort.dev.cluster}' // Since you used a single-quoted s
 
 * Azkaban Parameter Substitution
 
-Azkaban also supports a variable replacement mechanism, and unfortunately it also uses dollar-sign notation, which can be extremely confusing. You should read the section entitled "Parameter Substition" at https://azkaban.github.io/azkaban/docs/latest/#job-configuration. This means that if you use Groovy single quotes to declare a dollar-sign string, it will be resolved at execution time by Azkaban.
+Azkaban also supports a variable replacement mechanism, and unfortunately it also uses dollar-sign notation, which can be extremely confusing. You should read the section entitled "Parameter Substitution" at https://azkaban.github.io/azkaban/docs/latest/#job-configuration. This means that if you use Groovy single quotes to declare a dollar-sign string, it will be resolved at execution time by Azkaban.
 ```
 def myVariable3 = '${voldemort.dev.cluster}' // This variable is resolved at execution time by Azkaban
 ```
@@ -445,6 +456,8 @@ workflow('workflowName') {
 Another way this can be useful is to declare a workflow once in global scope, then use cloning to add it as a child workflow to many other workflows, overriding some of the properties of the new child workflow each time. For more information about this, see the section on cloning jobs and workflows.
 
 For Azkaban, the Hadoop DSL will build job files for child workflows in subfolders of the folder in which the parent flow is built. We made the design decision that the child workflows do not actually produce Azkaban "embedded" flow types. Rather, when you examine the parent workflow in Azkaban, the entire flow (including the child workflows) will appear in Azkaban as one seamless flow (although you will see obvious places in the flow where the child workflows begin and end).
+
+**(Since version 0.11.16)** A community member contributed an option to generated Azkaban "embedded" flow types for child workflows. In a child workflow, make the optional declaration `groupJobs true`, and you will get an Azkaban embedded flow for the child workflow. If you look at the Azkaban user interface page that shows your workflow DAG, you will see your child workflow grouped under an icon in the DAG. Note that an unfortunate (and unavoidable) side-effect of using Azkaban embedded flows is that the embedded flow itself also shows up as a top-level flow in the Azkaban project page for your project.
 ``` 
 hadoop {
   buildPath "azkaban"
@@ -455,6 +468,7 @@ workflow('parentFlow') {
  
   // Declare a child workflow
   workflow('childFlow1') {
+    groupJobs true            // Optionally generate the child workflow as an Azkaban embedded flow
     flowDepends 'job1'        // Use the flowDepends method to declare dependencies on jobs (and other child workflows) in the parent workflow
     job('job2') { }
     targets 'job2'
@@ -481,6 +495,8 @@ workflow('parentFlow') {
 
 ###### Property Files
 You can easily build property files. Like anything else, you have to add them to a `hadoop` block for them to actually get built. Property files can inherit from Hadoop DSL property sets using the `baseProperties` method - see the section on property sets for more information.
+
+You can use `set properties`, `set jvmProperties`, and either `set confProperties` or `set hadoopProperties` with property files. The last two both set Hadoop job configuration properties and are synonymous.
 ```
 hadoop {
   buildPath "azkaban"
@@ -770,8 +786,8 @@ voldemortBuildPushJob('jobName') {
   usesCompressValue true                            // Optional, but you should ALWAYS set this to true
   usesAvroSerializerVersioned true                  // Optional, but you should ALWAYS set this to true
   usesAvroData true                                 // Optional, but you should ALWAYS set this to true
-  usesAvroKeyField 'yourKeyField'                   // Required unless isAvroData is false
-  usesAvroValueField 'yourValueField'               // Required unless isAvroData is false
+  usesAvroKeyField 'yourKeyField'                   // Required (unless isAvroData is false, in legacy stores)
+  usesAvroValueField 'yourValueField'               // Required (unless isAvroData is false, in legacy stores)
  
   // Legacy fields - DO NOT USE FOR NEW STORES
   usesKeySelection 'memberId'                       // Optional, legacy config used for JSON stores (now unsupported)
@@ -793,11 +809,11 @@ voldemortBuildPushJob('jobName') {
 gobblinJob('jobName') {
   work_dir '/hdfs/directory'   // Optional
   config_preset 'mysqlToHdfs'  // Optional
-  set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
+  set properties: [            // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
     'user.to.proxy' : 'userid',
     'source.querybased.schema' : 'database_name',
     'source.entity' : 'table_name',
-    'source.conn.host' : 'eat1-db1234.corp.linkedin.com',
+    'source.conn.host' : 'eat1-db1234.corp.com',
     'source.conn.username' : 'user_name',
     'source.conn.password' : 'ENC(encrypted_password)',
     'encrypt.key.loc' : '/file/in/hdfs.key',
@@ -812,7 +828,7 @@ gobblinJob('jobName') {
 gobblinJob('jobName') {
   work_dir '/hdfs/directory'   // Optional
   config_preset 'hdfsToMysql'  // Optional
-  set properties: [                    // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
+  set properties: [            // Optional - Add Gobblin parameters along with other Azkaban parameters such as user.to.proxy
     'user.to.proxy' : 'userid',
     'source.filebased.data.directory' : '/source/path/in/hdfs',
     'jdbc.publisher.table_name' : 'test_user'
@@ -874,7 +890,7 @@ hdfsToTeradataJob('jobName') {
   cryptoKeyFilePath '/hdfs/path/to/passphrase/file' 
   encryptedCredential 'eyJ2YWwiOiJiQzVCU09HbDVwYndxNFRXV00y3UzhQdFdjPSIsInZlciI6IjEuMSJ9'
   sourceHiveDatabase 'hive_database'           // Required
-  sourceHiveTable 'hive_table'                 // Required         
+  sourceHiveTable 'hive_table'                 // Required
   targetTable 'teradataTable'                  
   set hadoopProperties: [
     'hadoopPropertyName1' : 'hadoopPropertyValue1',
@@ -901,6 +917,41 @@ teradataToHdfsJob('jobName') {
     'hadoopPropertyName1' : 'hadoopPropertyValue1',
     'hadoopPropertyName2' : 'hadoopPropertyValue2'
   ]
+}
+```
+
+###### SqlJob
+**(Since version 0.9.5)** Extends the `Job` class. The job type for executing SQL statements (currently only supports Teradata).
+```
+sqlJob('jobName') {
+  jdbcDriverClass 'com.teradata.jdbc.TeraDriver' // Required
+  jdbcUrl '/job/data/src'                        // Required
+  jdbcUserId 'foo'                               // Required
+  jdbcEncryptedCredential 'eyJ2YWwiOiJiQzVCU09HbDVwYndxNFRXV00yZ'  // Required
+  jdbcCryptoKeyPath '/hdfs/path/to/cryptokey/file'                 // Required
+  set properties: [
+    'user.to.proxy' : 'testUser',
+    'jdbc.sql.1' : 'DELETE test_table_publish ALL;',
+    'jdbc.sql.2' : 'INSERT INTO test_table_publish SELECT * FROM test_table;'
+  ]
+}
+```
+
+###### PinotBuildAndPushJob
+**(Since version 0.11.16)** Extends the `HadoopJavaJob` class. The job type for to generate segments and push data to Pinot.
+```
+pinotBuildAndPushJob('jobName') {
+  usesTableName 'internalTesting'  // Required
+  usesInputPath '/user/input'      // Required
+  usesPushLocation '${fabric}'     // Required
+}
+```
+
+###### TableauJob
+**(Since version 0.12.1)** Extends the `HadoopJavaJob` class. The job type for Tableau jobs. This job type refreshes the specified Tableau workbook.
+```
+tableauJob('jobName') {
+  usesWorkbookName 'workbookName'  // Required
 }
 ```
 
